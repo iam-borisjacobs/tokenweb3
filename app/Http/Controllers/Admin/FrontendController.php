@@ -172,13 +172,57 @@ class FrontendController extends Controller
         ->with('success', 'Terms and Privacy Policy Updated Successfully!');
     }
 
+    /**
+     * Save editable Strata theme write-ups, navigation labels, and footer configuration.
+     */
+    public function saveStrataContent(Request $request)
+    {
+        $settings = Settings::where('id', '1')->first();
+        $allowedKeys = array_keys(Settings::getStrataDefaults($settings->site_name ?? null));
+        $input = $request->input('strata', []);
 
+        $payload = [];
+        foreach ($allowedKeys as $key) {
+            if (array_key_exists($key, $input)) {
+                $val = is_string($input[$key]) ? trim($input[$key]) : $input[$key];
+                $payload[$key] = $val;
+            }
+        }
 
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('settings', 'strata_content')) {
+                \Illuminate\Support\Facades\Schema::table('settings', function ($table) {
+                    $table->longText('strata_content')->nullable();
+                });
+            }
+        } catch (\Throwable $e) {
+            // Continue and let update attempt proceed
+        }
 
+        Settings::where('id', '1')->update([
+            'strata_content' => json_encode($payload),
+        ]);
 
+        return redirect()->to(url('/admin/dashboard/frontpage') . '#strata-theme')
+            ->with('success', 'Strata theme write-ups and footer settings saved successfully!');
+    }
 
+    /**
+     * Reset Strata theme copy and footer settings back to brand-aware defaults.
+     */
+    public function resetStrataContent()
+    {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('settings', 'strata_content')) {
+                Settings::where('id', '1')->update([
+                    'strata_content' => null,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Ignore if column does not exist yet
+        }
 
-
-
-
+        return redirect()->to(url('/admin/dashboard/frontpage') . '#strata-theme')
+            ->with('success', 'Strata theme content has been reset to dynamic defaults.');
+    }
 }

@@ -248,6 +248,8 @@ Route::middleware(['isadmin', '2fa'])->prefix('admin')->group(function () {
 	Route::post('dashboard/updatetestimony', [FrontendController::class, 'updatetestimony'])->name('updatetestimony');
 	Route::post('dashboard/updatecontents', [FrontendController::class, 'updatecontents'])->name('updatecontents');
 	Route::post('dashboard/updateimg', [FrontendController::class, 'updateimg'])->name('updateimg');
+	Route::post('dashboard/save-strata-content', [FrontendController::class, 'saveStrataContent'])->name('savestratacontent');
+	Route::post('dashboard/reset-strata-content', [FrontendController::class, 'resetStrataContent'])->name('resetstratacontent');
 	Route::get('dashboard/adminprofile', [HomeController::class, 'adminprofile'])->name('adminprofile');
 
 	Route::get('dashboard/deleteplan/{id}', [ManageUsersController::class, 'deleteplan'])->name('deleteplan');

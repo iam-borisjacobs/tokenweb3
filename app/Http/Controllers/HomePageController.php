@@ -29,6 +29,12 @@ class HomePageController extends Controller
                 return $viewName;
             }
         }
+        if ($theme === 'strata') {
+            $viewName = 'home.strata.' . $page;
+            if (view()->exists($viewName)) {
+                return $viewName;
+            }
+        }
         return 'home.' . $page;
     }
 
@@ -207,6 +213,13 @@ class HomePageController extends Controller
             ]);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('Contact WhatsApp dispatch notice: ' . $e->getMessage());
+        }
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json([
+                'status' => 'ok',
+                'message' => 'Your inquiry has been transmitted successfully! Our team will respond shortly.',
+            ]);
         }
 
         return redirect()->back()

@@ -16,6 +16,7 @@ class Settings extends Model
         'should_cancel_plan' => 'boolean',
         'modules' => 'array',
         'welcome_popup_slides' => 'array',
+        'strata_content' => 'array',
         'trading_lock_enabled' => 'boolean',
         'require_wallet_for_investment' => 'boolean',
         'min_trading_balance' => 'float',
@@ -214,5 +215,164 @@ class Settings extends Model
 
         $username = ltrim($raw, '@');
         return "https://t.me/{$username}";
+    }
+
+    /**
+     * Default editable copy & footer configuration for the Strata frontend theme.
+     * Supports {site_name} and {year} dynamic placeholders.
+     */
+    public static function getStrataDefaults($siteName = null)
+    {
+        $brand = !empty($siteName) ? $siteName : 'Vestara Capital';
+
+        return [
+            // Header & Navigation
+            'brand_badge_text' => '',
+            'header_login_text' => 'Log in',
+            'header_cta_text' => 'Get Started',
+            'nav_home_label' => 'Home',
+            'nav_platform_label' => 'Platform',
+            'nav_plans_label' => 'Plans',
+            'nav_about_label' => 'About',
+            'nav_faq_label' => 'FAQs',
+            'nav_contact_label' => 'Contact',
+
+            // Hero Section
+            'hero_line_1' => 'Trust and Security',
+            'hero_line_2' => 'in Web3 Crypto',
+            'hero_line_3' => 'Investment',
+            'hero_subline' => $brand . ' unites audited cold-vault custody, market-neutral algorithmic strategies, and automated daily payouts for individual and institutional investors.',
+            'hero_primary_cta' => 'Get Started',
+            'hero_secondary_cta' => 'Explore Plans',
+            'stat_1_value' => '$18M+',
+            'stat_1_label' => 'managed',
+            'stat_2_value' => '24/7',
+            'stat_2_label' => 'payouts',
+            'stat_3_value' => '99.9%',
+            'stat_3_label' => 'uptime',
+            'show_ticker' => 'yes',
+            'show_partners' => 'yes',
+
+            // Section 1: Core Trust Pillars
+            'pillars_heading_prefix' => 'Your',
+            'pillars_heading_accent' => 'trusted',
+            'pillars_heading_suffix' => 'partner of cryptocurrency.',
+            'pillars_intro' => $brand . ' unites audited custody, deep cross-market liquidity, and deterministic execution into one resilient digital asset platform built for long-term confidence.',
+            'pillar_1_title' => 'Service for Any Level of Expertise.',
+            'pillar_1_desc' => 'Move from your first instant crypto allocation to institutional-grade portfolio routing with clear interfaces and 24/7 specialist support.',
+            'pillar_2_title' => 'Industry best practices.',
+            'pillar_2_desc' => $brand . ' secures digital assets with hardware-enforced multi-party custody, verifiable proof-of-reserves, and continuous real-time risk controls.',
+            'pillar_3_title' => 'Protected by insurance.',
+            'pillar_3_desc' => 'Cold-vault balances are backed by segregated institutional coverage and independent third-party attestation audits across every settlement rail.',
+
+            // Section 2: Trusted Platform
+            'platform_heading_muted_1' => 'Trusted',
+            'platform_heading_accent' => 'platform',
+            'platform_heading_rest' => 'anytime & anywhere.',
+            'platform_para_1' => $brand . ' connects a growing ecosystem of institutional liquidity venues, instant settlement corridors, and automated treasury workflows in a single unified console.',
+            'platform_para_2' => 'Every allocation, transfer, and vault rebalance is protected by verified on-chain telemetry so you can manage digital assets reliably across desktop and mobile.',
+            'platform_primary_cta' => 'Learn More',
+            'platform_secondary_cta' => 'Ask question ?',
+
+            // Section 3: Build Your Crypto Portfolio
+            'portfolio_heading_prefix' => 'Build your',
+            'portfolio_heading_accent' => 'crypto',
+            'portfolio_heading_suffix' => 'portfolio',
+            'portfolio_intro' => 'Start allocating into Bitcoin, Ethereum, and dollar-pegged stablecoins in minutes with guided onboarding and institutional-grade account protection.',
+            'step_1_title' => 'Fund your account',
+            'step_1_desc' => 'Add funds to your ' . $brand . ' wallet with instant bank rails, wire transfers, or direct on-chain USDT and BTC deposits.',
+            'step_2_title' => 'Verify your identity',
+            'step_2_desc' => 'Complete encrypted identity verification in under two minutes to unlock higher limits and hardware-key custody.',
+            'step_3_title' => 'Start earning',
+            'step_3_desc' => 'Choose a structured investment plan, receive automated daily returns, and track portfolio performance in real time.',
+
+            // Section 4: Mobile / What's New Showcase
+            'mobile_heading_prefix' => "What's",
+            'mobile_heading_accent' => 'new',
+            'mobile_heading_suffix' => 'we provide for you ?',
+            'mobile_intro' => $brand . ' delivers a modern investor suite pairing biometric cold-vault controls with automated yield tools built for everyday precision.',
+            'feature_1_title' => 'Advanced Security',
+            'feature_1_desc' => 'Hardware-backed multi-sig storage engineered to protect every asset layer.',
+            'feature_2_title' => 'Automated Yields',
+            'feature_2_desc' => 'Automate daily yield compounding and payouts with transparent fee caps.',
+            'phone_title' => 'Join to building the future.',
+            'phone_subtitle' => 'Manage all your crypto accounts & automate your investments',
+
+            // Section 5: Investment Plans Header
+            'plans_heading_prefix' => 'Investment',
+            'plans_heading_accent' => 'Plans',
+            'plans_intro' => 'Structured Web3 crypto investment vaults built for automated daily returns, segregated principal protection, and instant wallet liquidity—no recurring subscriptions.',
+            'plans_spotlight_kicker' => 'Most Popular',
+            'plans_spotlight_title' => 'Get Started Immediately',
+
+            // Section 6: FAQs Header
+            'faq_heading_prefix' => 'Frequently Asked',
+            'faq_heading_accent' => 'Questions',
+            'faq_intro' => 'Direct, transparent answers to the key questions investors ask about capital protection, returns, custody, and withdrawals.',
+            'faq_cta_prompt' => "Can't see your question listed above?",
+            'faq_cta_link_text' => 'Contact our Investor Desk',
+
+            // Section 7: Footer
+            'footer_description' => 'Welcome to ' . $brand . ', your gateway to Web3 crypto investment. Our institutional vault platform empowers you to grow and protect digital assets with confidence.',
+            'footer_newsletter_enabled' => 'yes',
+            'footer_newsletter_placeholder' => 'Enter your email',
+            'footer_newsletter_btn' => 'Subscribe',
+            'footer_show_contact' => 'yes',
+            'footer_col1_title' => 'Company',
+            'footer_col2_title' => 'Security',
+            'footer_col3_title' => 'Resources',
+            'footer_copyright' => 'Copyright ' . date('Y') . ' - ' . $brand . '. All Rights Reserved.',
+            'footer_risk_note' => 'Digital asset investing involves market volatility. All allocations are managed under segregated cold-vault custody protocols.',
+            'social_facebook' => '',
+            'social_linkedin' => '',
+            'social_instagram' => '',
+            'social_twitter' => '',
+            'social_telegram' => '',
+            'social_whatsapp' => '',
+        ];
+    }
+
+    /**
+     * Return merged Strata theme content (admin overrides merged cleanly onto defaults).
+     */
+    public function getStrataContent()
+    {
+        $brand = !empty($this->site_name) ? $this->site_name : 'Vestara Capital';
+        $defaults = self::getStrataDefaults($brand);
+
+        $saved = $this->strata_content;
+        if (is_string($saved)) {
+            $decoded = json_decode($saved, true);
+            $saved = is_array($decoded) ? $decoded : [];
+        }
+        if (!is_array($saved)) {
+            $saved = [];
+        }
+
+        $merged = $defaults;
+        foreach ($defaults as $key => $defaultVal) {
+            if (array_key_exists($key, $saved) && $saved[$key] !== null) {
+                $val = is_string($saved[$key]) ? trim($saved[$key]) : $saved[$key];
+                // For social links and optional fields, empty string is valid (means hide/blank)
+                if (str_starts_with($key, 'social_') || in_array($key, ['brand_badge_text', 'footer_risk_note'], true)) {
+                    $merged[$key] = $val;
+                } elseif ($val !== '') {
+                    $merged[$key] = $val;
+                }
+            }
+        }
+
+        // Replace dynamic {site_name} and {year} tokens if admin used them
+        foreach ($merged as $k => $v) {
+            if (is_string($v)) {
+                $merged[$k] = str_replace(
+                    ['{site_name}', '{year}'],
+                    [$brand, date('Y')],
+                    $v
+                );
+            }
+        }
+
+        return $merged;
     }
 }

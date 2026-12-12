@@ -255,12 +255,14 @@ class HomeController extends Controller
     //return front end management page
     public function frontpage()
     {
+        $settings = Settings::where('id', '1')->first();
         return view('admin.Settings.FrontendSettings.frontpage', [
             'title' => 'Front page management',
             'faqs' => Faq::orderByDesc('id')->get(),
             'images' => Images::orderBy('id', 'desc')->get(),
             'testimonies' => Testimony::orderBy('id', 'desc')->get(),
             'contents' => Content::orderBy('id', 'desc')->get(),
+            'strata' => $settings ? $settings->getStrataContent() : Settings::getStrataDefaults(),
         ]);
     }
 

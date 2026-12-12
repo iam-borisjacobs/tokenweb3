@@ -187,7 +187,7 @@
 
         <div class="row g-4">
             <!-- Template 1: Default / Institutional Arbitrage -->
-            <div class="col-lg-6">
+            <div class="col-xl-4 col-lg-6">
                 <div class="card h-100 border {{ $frontend_template == 'default' ? 'border-primary border-2 shadow' : 'border' }} p-3 rounded-4 cursor-pointer hover-card-tile position-relative"
                      wire:click="setFrontendTemplate('default')">
                     @if ($frontend_template == 'default')
@@ -205,12 +205,12 @@
                             <small class="text-muted f-11">Classic high-conviction welcome portal with live price tickers &amp; ambient lighting</small>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between pt-2">
+                    <div class="d-flex align-items-center justify-content-between pt-2 mt-auto">
                         <div>
                             <h6 class="f-w-700 mb-1 f-14">Classic Arbitrage Template</h6>
                             <small class="text-muted f-12">Institutional Dark &bull; Ambient Glow &bull; Live Market Roller</small>
                         </div>
-                        <button type="button" class="btn btn-sm {{ $frontend_template == 'default' ? 'btn-primary' : 'btn-outline-primary' }} rounded-pill px-4 shadow-sm">
+                        <button type="button" class="btn btn-sm {{ $frontend_template == 'default' ? 'btn-primary' : 'btn-outline-primary' }} rounded-pill px-3 shadow-sm flex-shrink-0">
                             {{ $frontend_template == 'default' ? 'Selected' : 'Activate' }}
                         </button>
                     </div>
@@ -218,7 +218,7 @@
             </div>
 
             <!-- Template 2: ECX Groups Crypto Investment Template -->
-            <div class="col-lg-6">
+            <div class="col-xl-4 col-lg-6">
                 <div class="card h-100 border {{ $frontend_template == 'ecx' ? 'border-primary border-2 shadow' : 'border' }} p-3 rounded-4 cursor-pointer hover-card-tile position-relative"
                      wire:click="setFrontendTemplate('ecx')">
                     @if ($frontend_template == 'ecx')
@@ -237,13 +237,50 @@
                             <small class="text-white text-opacity-75 f-11">TradingView Ticker Tape &bull; Crypto Heatmap &bull; Swiper Sliders</small>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between pt-2">
+                    <div class="d-flex align-items-center justify-content-between pt-2 mt-auto">
                         <div>
                             <h6 class="f-w-700 mb-1 f-14">ECX Groups Crypto Template</h6>
-                            <small class="text-muted f-12">New Detachable Theme &bull; Services &bull; Roadmap &bull; Swiper Plans</small>
+                            <small class="text-muted f-12">Detachable Theme &bull; Services &bull; Roadmap &bull; Plans</small>
                         </div>
-                        <button type="button" class="btn btn-sm {{ $frontend_template == 'ecx' ? 'btn-success' : 'btn-outline-primary' }} rounded-pill px-4 shadow-sm">
+                        <button type="button" class="btn btn-sm {{ $frontend_template == 'ecx' ? 'btn-success' : 'btn-outline-primary' }} rounded-pill px-3 shadow-sm flex-shrink-0">
                             {{ $frontend_template == 'ecx' ? 'Selected' : 'Activate' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template 3: Strata Web3 Glassmorphic Template -->
+            <div class="col-xl-4 col-lg-12">
+                <div class="card h-100 border {{ $frontend_template == 'strata' ? 'border-primary border-2 shadow' : 'border' }} p-3 rounded-4 cursor-pointer hover-card-tile position-relative"
+                     wire:click="setFrontendTemplate('strata')">
+                    @if ($frontend_template == 'strata')
+                        <div class="position-absolute top-0 end-0 m-3 z-2">
+                            <span class="badge rounded-pill px-3 py-1 f-12 shadow-sm text-white" style="background: linear-gradient(135deg, #4d19b1 0%, #6f5adc 100%);">
+                                <i class="fa fa-check me-1"></i> Currently Active
+                            </span>
+                        </div>
+                    @endif
+                    <div class="rounded-3 overflow-hidden border mb-3 position-relative text-center d-flex align-items-center justify-content-center"
+                         style="height: 180px; background: #0d0c11; background-image: url('{{ asset('themes/strata/assets/media/hero-slabs.webp') }}'); background-size: cover; background-position: center;">
+                        <div class="position-absolute w-100 h-100 top-0 start-0" style="background: linear-gradient(135deg, rgba(13, 12, 17, 0.84) 0%, rgba(77, 25, 177, 0.52) 100%);"></div>
+                        <div class="p-3 text-center position-relative z-1">
+                            <span class="badge rounded-pill px-3 py-1 mb-2 f-11" style="background: rgba(159, 240, 236, 0.18); color: #9ff0ec; border: 1px solid rgba(159, 240, 236, 0.4);">STRATA WEB3 THEME</span>
+                            <h5 class="text-white f-w-800 mb-1">Trust &amp; Security in Web3</h5>
+                            <small class="text-white text-opacity-75 f-11">Dark/Light Glass UI &bull; 3D Coins &bull; Dynamic Plans &amp; CMS Copy</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between pt-2 mt-auto gap-2">
+                        <div>
+                            <h6 class="f-w-700 mb-1 f-14">Strata Web3 Glass Template</h6>
+                            <small class="text-muted f-12">Dark/Light Mode &bull; 3D Visuals &bull; Full Copy &amp; Footer CMS</small>
+                            <div class="mt-1">
+                                <a href="{{ url('/admin/dashboard/frontpage') }}#strata-theme" onclick="event.stopPropagation();" class="f-11 f-w-600 text-primary text-decoration-none">
+                                    <i class="fa fa-sliders me-1"></i> Edit Write-Ups &amp; Footer &rarr;
+                                </a>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm {{ $frontend_template == 'strata' ? 'btn-primary' : 'btn-outline-primary' }} rounded-pill px-3 shadow-sm flex-shrink-0">
+                            {{ $frontend_template == 'strata' ? 'Selected' : 'Activate' }}
                         </button>
                     </div>
                 </div>

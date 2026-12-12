@@ -57,6 +57,11 @@
                             <i class="fa fa-images me-1"></i> Gallery Images ({{ count($images) }})
                         </button>
                     </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-3 py-2 f-14 f-w-600" id="strata-tab" data-bs-toggle="pill" data-bs-target="#strataTabPane" type="button" role="tab" aria-controls="strataTabPane" aria-selected="false">
+                            <i class="fa fa-layer-group me-1"></i> Strata Theme &amp; Footer
+                        </button>
+                    </li>
                 </ul>
 
                 <!-- Tab Panes -->
@@ -358,9 +363,30 @@
                             @endforelse
                         </div>
                     </div>
+
+                    <!-- Tab 5: Strata Theme Content & Footer -->
+                    <div class="tab-pane fade" id="strataTabPane" role="tabpanel" aria-labelledby="strata-tab">
+                        @include('admin.Settings.FrontendSettings.strata_theme')
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+@parent
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.location.hash === '#strata-theme') {
+            var strataBtn = document.getElementById('strata-tab');
+            if (strataBtn && window.bootstrap && window.bootstrap.Tab) {
+                bootstrap.Tab.getOrCreateInstance(strataBtn).show();
+            } else if (strataBtn) {
+                strataBtn.click();
+            }
+        }
+    });
+</script>
 @endsection

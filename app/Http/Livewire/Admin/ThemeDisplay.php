@@ -44,7 +44,12 @@ class ThemeDisplay extends Component
             ]);
         }
 
-        $templateName = $template === 'ecx' ? 'ECX Groups Crypto Template' : 'Classic Institutional / Arbitrage Template';
+        $templateNames = [
+            'ecx' => 'ECX Groups Crypto Template',
+            'strata' => 'Strata Web3 Glassmorphic Template',
+            'default' => 'Classic Institutional / Arbitrage Template',
+        ];
+        $templateName = $templateNames[$template] ?? 'Classic Institutional / Arbitrage Template';
         session()->flash('template_message', "Front-End Landing Page Template successfully switched to: {$templateName}!");
     }
 
