@@ -924,11 +924,11 @@
     ]);
 
     var LIGHT_LUT = buildPalette([
-      [28, 10, 120, 0.94],
-      [62, 24, 174, 0.88],
-      [92, 66, 208, 0.82],
-      [13, 138, 132, 0.88],
-      [11, 168, 160, 0.96]
+      [28, 10, 120, 0.96],
+      [62, 24, 174, 0.92],
+      [92, 66, 208, 0.88],
+      [13, 138, 132, 0.92],
+      [11, 168, 160, 0.98]
     ]);
 
     var buckets = [];
@@ -1329,14 +1329,9 @@
       }
     }
 
-    if (stackWrap && !isReduced) {
-      stackWrap.classList.add('is-entering');
-      window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(function () {
-          stackWrap.classList.remove('is-entering');
-          stackWrap.classList.add('is-entered');
-        });
-      });
+    if (stackWrap) {
+      stackWrap.classList.remove('is-entering');
+      stackWrap.classList.add('is-entered');
     }
 
     resizeStage();

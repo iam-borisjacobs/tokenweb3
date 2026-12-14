@@ -79,8 +79,10 @@
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15),
     inset 0 0 26px rgba(255, 255, 255, 0.045);
 
-  /* Desktop 2048x1455 design canvas unit (minimum 0.468px) */
-  --u: max(0.468px, min(calc(100vh / 1455), calc(100vw / 2048)));
+  /* Unified desktop content rail (~72.5vw on widescreen, up to 1560px, with balanced gutters) */
+  --site-rail: min(1560px, max(1240px, 72.5vw), calc(100vw - 64px));
+  /* Desktop Hero canvas unit scaled cleanly to the expanded content rail */
+  --u: max(0.52px, min(calc(100vh / 1360), calc(var(--site-rail) / 1720)));
   /* Smaller-screen fluid unit */
   --f: clamp(0.55px, 0.449px + 0.0284vw, 0.76px);
 
@@ -151,7 +153,7 @@ html[data-theme='light'] {
 
 @supports (height: 100dvh) {
   :root {
-    --u: max(0.468px, min(calc(100dvh / 1455), calc(100vw / 2048)));
+    --u: max(0.52px, min(calc(100dvh / 1360), calc(var(--site-rail) / 1720)));
   }
 }
 
@@ -287,8 +289,8 @@ html.strata-anim-pending [data-anim] {
 
 .hero-canvas {
   position: relative;
-  width: calc(2048 * var(--u));
-  height: calc(1455 * var(--u));
+  width: var(--site-rail);
+  height: calc(1360 * var(--u));
   flex: 0 0 auto;
 }
 
@@ -299,7 +301,7 @@ html.strata-anim-pending [data-anim] {
   left: 0;
   right: 0;
   height: calc(148 * var(--u));
-  padding: 0 calc(150 * var(--u));
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -562,8 +564,8 @@ html[data-theme='light'] .theme-icon-moon {
 .market-ticker {
   position: absolute;
   top: calc(154 * var(--u));
-  left: calc(150 * var(--u));
-  right: calc(150 * var(--u));
+  left: 0;
+  right: 0;
   height: calc(76 * var(--u));
   z-index: 16;
   display: flex;
@@ -668,11 +670,11 @@ html[data-theme='light'] .theme-icon-moon {
   }
 }
 
-/* 2. Left Column (x = 150u) */
+/* 2. Left Column (flush with left content rail) */
 .hero-left {
   position: absolute;
-  left: calc(150 * var(--u));
-  top: calc(332 * var(--u));
+  left: 0;
+  top: calc(306 * var(--u));
   z-index: 12;
   display: flex;
   flex-direction: column;
@@ -796,10 +798,10 @@ html[data-theme='light'] .theme-icon-moon {
 
 .stat-value {
   font-family: var(--font-display);
-  font-weight: 420;
-  font-size: calc(40 * var(--u));
+  font-weight: 800;
+  font-size: calc(44 * var(--u));
   line-height: 1.04;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   white-space: nowrap;
@@ -807,7 +809,7 @@ html[data-theme='light'] .theme-icon-moon {
 
 .stat-label {
   font-family: var(--font-sans);
-  font-weight: 400;
+  font-weight: 500;
   font-size: calc(18.5 * var(--u));
   line-height: 1.15;
   color: var(--nav-grey);
@@ -836,8 +838,9 @@ html[data-theme='light'] .theme-icon-moon {
 
 .artwork-stage {
   position: absolute;
-  left: calc(990 * var(--u));
-  top: calc(178 * var(--u));
+  left: auto;
+  right: calc(-120 * var(--u));
+  top: calc(156 * var(--u));
   width: calc(1120 * var(--u));
   height: calc(1120 * var(--u));
   pointer-events: none;
@@ -895,16 +898,18 @@ html[data-theme='light'] .theme-icon-moon {
   user-select: none;
 }
 
-/* Top-left of the slabs — clears the end of headline line 1 and sits below the ticker */
+/* Top-left of the slabs — anchored relative to the right content rail */
 .coin-usdt {
-  left: calc(1012 * var(--u));
-  top: calc(264 * var(--u));
+  left: auto;
+  right: calc(602 * var(--u));
+  top: calc(244 * var(--u));
 }
 
-/* Lower-right of the slabs — balanced cleanly inside right margin */
+/* Lower-right of the slabs — balanced cleanly inside right content rail */
 .coin-btc {
-  left: calc(1526 * var(--u));
-  top: calc(888 * var(--u));
+  left: auto;
+  right: calc(64 * var(--u));
+  top: calc(854 * var(--u));
 }
 
 .coin-aura {
@@ -1804,7 +1809,8 @@ html[data-theme='light'] .theme-icon-moon {
   }
 
   .stat-value {
-    font-size: clamp(20px, 5.2vw, 28px);
+    font-weight: 800;
+    font-size: clamp(22px, 5.6vw, 30px);
   }
 
   .stat-label {
@@ -1834,6 +1840,7 @@ html[data-theme='light'] .theme-icon-moon {
   .artwork-stage {
     position: relative;
     left: auto;
+    right: auto;
     top: auto;
     width: min(100%, 480px);
     height: auto;
@@ -1846,6 +1853,7 @@ html[data-theme='light'] .theme-icon-moon {
 
   .coin-usdt {
     left: 2%;
+    right: auto;
     top: 0%;
   }
 
@@ -2197,10 +2205,10 @@ html {
 }
 
 .lp-container {
-  width: 100%;
-  max-width: 1180px;
+  width: var(--site-rail);
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 clamp(20px, 4vw, 44px);
+  padding: 0;
 }
 
 .lp-section {
@@ -2360,7 +2368,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
 }
 
 .pillars-head .lp-copy {
-  max-width: 410px;
+  max-width: 500px;
   justify-self: end;
 }
 
@@ -2714,7 +2722,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 470px;
+  max-width: 560px;
 }
 
 .platform-actions {
@@ -2730,7 +2738,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
    -------------------------------------------------------------------------- */
 .portfolio-head {
   text-align: center;
-  max-width: 640px;
+  max-width: 740px;
   margin: 0 auto 66px;
 }
 
@@ -2908,7 +2916,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  max-width: 455px;
+  max-width: 540px;
 }
 
 .new-intro-rule {
@@ -3446,7 +3454,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
    Section 5: Investment Plans (4-Tier Grid + Most Popular Detailed Spotlight)
    -------------------------------------------------------------------------- */
 .plans-header {
-  max-width: 680px;
+  max-width: 780px;
   margin-bottom: 44px;
 }
 
@@ -4279,7 +4287,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
 }
 
 .footer-brand-col {
-  max-width: 410px;
+  max-width: 470px;
 }
 
 .footer-brand {
@@ -5341,9 +5349,10 @@ html[data-theme='light'] .strata-inner-header-wrap {
 }
 
 .strata-inner-header {
-  max-width: 1220px;
+  width: var(--site-rail);
+  max-width: 100%;
   margin: 0 auto;
-  padding: 18px clamp(20px, 4vw, 40px);
+  padding: 18px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5705,6 +5714,16 @@ html[data-theme='light'] .strata-cta-band {
 }
 
 @media (max-width: 960px) {
+  .lp-container {
+    width: 100%;
+    padding: 0 clamp(18px, 4.5vw, 32px);
+  }
+
+  .strata-inner-header {
+    width: 100%;
+    padding: 16px clamp(18px, 4.5vw, 32px);
+  }
+
   .strata-logo-img {
     max-height: 36px;
     max-width: 165px;
