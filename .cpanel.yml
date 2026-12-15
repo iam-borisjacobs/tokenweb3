@@ -1,7 +1,8 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/maxihold/tokenweb3network.com/
+    - export DEPLOYPATH=/home/maxihold/vestaracapitalhq.com/
+    - /bin/mkdir -p $DEPLOYPATH 2>/dev/null || true
     - /bin/cp -R * $DEPLOYPATH
     - /bin/cp -f .htaccess $DEPLOYPATH 2>/dev/null || true
     - /bin/mkdir -p $DEPLOYPATH/storage/logs $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/cache $DEPLOYPATH/bootstrap/cache $DEPLOYPATH/public/storage 2>/dev/null || true
@@ -16,7 +17,7 @@ deployment:
     - /bin/cp -rf $DEPLOYPATH/temp/images/meta.png $DEPLOYPATH/public/themes/ecx/assets/images/meta.png 2>/dev/null || true
     - /bin/cp -rf $DEPLOYPATH/temp/images/meta.png $DEPLOYPATH/themes/ecx/assets/images/meta.png 2>/dev/null || true
     - /bin/chmod -R 775 $DEPLOYPATH/storage $DEPLOYPATH/bootstrap/cache $DEPLOYPATH/public/storage 2>/dev/null || true
-    - /bin/chmod -R 755 $DEPLOYPATH/temp $DEPLOYPATH/volkovdesign $DEPLOYPATH/admiro $DEPLOYPATH/public 2>/dev/null || true
+    - /bin/chmod -R 755 $DEPLOYPATH/temp $DEPLOYPATH/volkovdesign $DEPLOYPATH/admiro $DEPLOYPATH/themes $DEPLOYPATH/assets $DEPLOYPATH/public 2>/dev/null || true
     - /usr/local/bin/php $DEPLOYPATH/artisan storage:link 2>/dev/null || php $DEPLOYPATH/artisan storage:link 2>/dev/null || true
     - /usr/local/bin/php $DEPLOYPATH/artisan migrate --force 2>/dev/null || php $DEPLOYPATH/artisan migrate --force 2>/dev/null || true
     - /usr/local/bin/php $DEPLOYPATH/artisan view:clear 2>/dev/null || php $DEPLOYPATH/artisan view:clear 2>/dev/null || true
