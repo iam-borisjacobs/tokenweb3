@@ -104,11 +104,49 @@
         </form>
       </div>
 
-      @if(!empty($settings->map_iframe))
-        <div class="strata-glass-panel" style="margin-top: 28px; padding: 14px; overflow: hidden;">
-          {!! $settings->map_iframe !!}
+      @php
+        $mapAddress = trim($settings->location ?? '') ?: '25 Bank Street, Canary Wharf, London, E14 5JP, United Kingdom';
+        $rawMap = trim($settings->map_iframe ?? '');
+        $hasCustomIframe = $rawMap !== '' && stripos($rawMap, '<iframe') !== false;
+        $hasCustomMapUrl = !$hasCustomIframe && $rawMap !== '' && preg_match('#^https?://#i', $rawMap);
+        $embedMapSrc = $hasCustomMapUrl
+          ? $rawMap
+          : ('https://maps.google.com/maps?q=' . urlencode($mapAddress) . '&t=&z=14&ie=UTF8&iwloc=&output=embed');
+        $externalMapUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($mapAddress);
+      @endphp
+
+      <!-- Interactive Headquarters Map (Auto-Synced With Admin Location / Map Embed) -->
+      <div class="strata-glass-panel strata-map-panel" style="margin-top: 28px;">
+        <div class="strata-map-header">
+          <div class="strata-map-meta">
+            <span class="strata-map-pin" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </span>
+            <div>
+              <h3 class="strata-map-title">Global Headquarters Map</h3>
+              <p class="strata-map-address">{{ $mapAddress }}</p>
+            </div>
+          </div>
+          <a href="{{ $externalMapUrl }}" target="_blank" rel="noopener noreferrer" class="strata-map-link">
+            <span>Open in Maps</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </a>
         </div>
-      @endif
+
+        <div class="strata-map-frame">
+          @if($hasCustomIframe)
+            {!! $rawMap !!}
+          @else
+            <iframe
+              src="{{ $embedMapSrc }}"
+              title="{{ $siteName }} Headquarters Map — {{ $mapAddress }}"
+              loading="lazy"
+              allowfullscreen
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          @endif
+        </div>
+      </div>
     </div>
   </section>
 </main>

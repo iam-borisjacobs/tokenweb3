@@ -1762,14 +1762,89 @@
     });
   }
 
-  var footerTopBtn = document.getElementById('footerBackToTop');
-  if (footerTopBtn) {
-    footerTopBtn.addEventListener('click', function () {
+  function getScrollY() {
+    return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  }
+
+  function scrollPageToTop() {
+    var smooth = !(reducedMotionQuery && reducedMotionQuery.matches);
+    var topAnchor = document.getElementById('top');
+    var startY = getScrollY();
+
+    try {
       window.scrollTo({
         top: 0,
-        behavior: reducedMotionQuery && reducedMotionQuery.matches ? 'auto' : 'smooth'
+        left: 0,
+        behavior: smooth ? 'smooth' : 'auto'
       });
+    } catch (err) {
+      window.scrollTo(0, 0);
+    }
+
+    if (!smooth) {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      return;
+    }
+
+    if (startY > 0) {
+      setTimeout(function () {
+        var afterY = getScrollY();
+        if (afterY >= startY - 2) {
+          if (topAnchor && typeof topAnchor.scrollIntoView === 'function') {
+            topAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+            window.scrollTo(0, 0);
+          }
+        }
+      }, 120);
+    }
+  }
+
+  var backToTopButtons = Array.prototype.slice.call(document.querySelectorAll('[data-back-to-top]'));
+  backToTopButtons.forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      scrollPageToTop();
     });
+  });
+
+  var floatingTopBtn = document.getElementById('floatingBackToTop');
+  var footerBottomBar = document.querySelector('.site-footer-bottom');
+  if (floatingTopBtn) {
+    var footerBtnVisible = false;
+    var scrollTicking = false;
+
+    var syncFloatingTopVisibility = function () {
+      scrollTicking = false;
+      var shouldShow = getScrollY() > 280 && !footerBtnVisible;
+      floatingTopBtn.classList.toggle('is-visible', shouldShow);
+      floatingTopBtn.setAttribute('aria-hidden', String(!shouldShow));
+      floatingTopBtn.tabIndex = shouldShow ? 0 : -1;
+    };
+
+    var requestFloatingSync = function () {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(syncFloatingTopVisibility);
+    };
+
+    if (footerBottomBar && 'IntersectionObserver' in window) {
+      var footerObserver = new IntersectionObserver(
+        function (entries) {
+          footerBtnVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          syncFloatingTopVisibility();
+        },
+        { threshold: 0.05 }
+      );
+      footerObserver.observe(footerBottomBar);
+    }
+
+    window.addEventListener('scroll', requestFloatingSync, { passive: true });
+    window.addEventListener('resize', requestFloatingSync, { passive: true });
+    syncFloatingTopVisibility();
   }
 
   // Subtle Scroll-Triggered Reveals

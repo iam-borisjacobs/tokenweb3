@@ -290,9 +290,9 @@
           </div>
         </div>
 
-        <!-- Bottom Accent Strip + Floating Back-to-Top Button -->
+        <!-- Bottom Accent Strip + Footer Back-to-Top Button -->
         <div class="site-footer-bottom">
-          <button type="button" class="footer-top-btn" id="footerBackToTop" aria-label="Back to top">
+          <button type="button" class="footer-top-btn" id="footerBackToTop" data-back-to-top aria-label="Back to top" title="Back to top">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
@@ -311,6 +311,13 @@
         </div>
       </footer>
     </div>
+
+    <!-- Floating Back-to-Top Control (Bottom-Left, Clear of Live Chat Widget) -->
+    <button type="button" class="floating-top-btn glass" id="floatingBackToTop" data-back-to-top aria-label="Back to top" title="Back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
 
     <!-- Calm Glass Detail & Live Contact Modal -->
     <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
