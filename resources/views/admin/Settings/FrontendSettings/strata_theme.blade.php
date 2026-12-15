@@ -64,23 +64,74 @@
                     </div>
                     <div class="col-sm-4 col-md-2">
                         <label class="form-label f-w-600 f-12">Nav 2 (Services)</label>
-                        <input type="text" name="strata[nav_platform_label]" value="{{ $strataData['nav_platform_label'] ?? 'Platform' }}" class="form-control form-control-sm">
+                        <input type="text" name="strata[nav_platform_label]" value="{{ $strataData['nav_platform_label'] ?? 'Platform' }}" class="form-control form-control-sm mb-1">
+                        <select name="strata[nav_show_platform]" class="form-select form-select-sm">
+                            <option value="yes" {{ ($strataData['nav_show_platform'] ?? 'yes') !== 'no' ? 'selected' : '' }}>Show</option>
+                            <option value="no" {{ ($strataData['nav_show_platform'] ?? 'yes') === 'no' ? 'selected' : '' }}>Hide</option>
+                        </select>
                     </div>
                     <div class="col-sm-4 col-md-2">
                         <label class="form-label f-w-600 f-12">Nav 3 (Plans)</label>
-                        <input type="text" name="strata[nav_plans_label]" value="{{ $strataData['nav_plans_label'] ?? 'Plans' }}" class="form-control form-control-sm">
+                        <input type="text" name="strata[nav_plans_label]" value="{{ $strataData['nav_plans_label'] ?? 'Plans' }}" class="form-control form-control-sm mb-1">
+                        <select name="strata[nav_show_plans]" class="form-select form-select-sm">
+                            <option value="yes" {{ ($strataData['nav_show_plans'] ?? 'yes') !== 'no' ? 'selected' : '' }}>Show</option>
+                            <option value="no" {{ ($strataData['nav_show_plans'] ?? 'yes') === 'no' ? 'selected' : '' }}>Hide</option>
+                        </select>
                     </div>
                     <div class="col-sm-4 col-md-2">
                         <label class="form-label f-w-600 f-12">Nav 4 (About)</label>
-                        <input type="text" name="strata[nav_about_label]" value="{{ $strataData['nav_about_label'] ?? 'About' }}" class="form-control form-control-sm">
+                        <input type="text" name="strata[nav_about_label]" value="{{ $strataData['nav_about_label'] ?? 'About' }}" class="form-control form-control-sm mb-1">
+                        <select name="strata[nav_show_about]" class="form-select form-select-sm">
+                            <option value="yes" {{ ($strataData['nav_show_about'] ?? 'yes') !== 'no' ? 'selected' : '' }}>Show</option>
+                            <option value="no" {{ ($strataData['nav_show_about'] ?? 'yes') === 'no' ? 'selected' : '' }}>Hide</option>
+                        </select>
                     </div>
                     <div class="col-sm-4 col-md-2">
                         <label class="form-label f-w-600 f-12">Nav 5 (FAQs)</label>
-                        <input type="text" name="strata[nav_faq_label]" value="{{ $strataData['nav_faq_label'] ?? 'FAQs' }}" class="form-control form-control-sm">
+                        <input type="text" name="strata[nav_faq_label]" value="{{ $strataData['nav_faq_label'] ?? 'FAQs' }}" class="form-control form-control-sm mb-1">
+                        <select name="strata[nav_show_faq]" class="form-select form-select-sm">
+                            <option value="yes" {{ ($strataData['nav_show_faq'] ?? 'yes') !== 'no' ? 'selected' : '' }}>Show</option>
+                            <option value="no" {{ ($strataData['nav_show_faq'] ?? 'yes') === 'no' ? 'selected' : '' }}>Hide</option>
+                        </select>
                     </div>
                     <div class="col-sm-4 col-md-2">
                         <label class="form-label f-w-600 f-12">Nav 6 (Contact)</label>
-                        <input type="text" name="strata[nav_contact_label]" value="{{ $strataData['nav_contact_label'] ?? 'Contact' }}" class="form-control form-control-sm">
+                        <input type="text" name="strata[nav_contact_label]" value="{{ $strataData['nav_contact_label'] ?? 'Contact' }}" class="form-control form-control-sm mb-1">
+                        <select name="strata[nav_show_contact]" class="form-select form-select-sm">
+                            <option value="yes" {{ ($strataData['nav_show_contact'] ?? 'yes') !== 'no' ? 'selected' : '' }}>Show</option>
+                            <option value="no" {{ ($strataData['nav_show_contact'] ?? 'yes') === 'no' ? 'selected' : '' }}>Hide</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 pt-2 border-top">
+                        <label class="form-label f-w-700 f-12 text-uppercase text-muted mb-2 d-block">Header "More ▾" Dropdown Menu Pages</label>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label f-w-600 f-12">Dropdown Button Label</label>
+                                <input type="text" name="strata[nav_more_label]" value="{{ $strataData['nav_more_label'] ?? 'More' }}" class="form-control form-control-sm" placeholder="More">
+                                <small class="text-muted f-11">Automatically hides if all dropdown pages below are hidden.</small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label f-w-600 f-12">Live Markets Page (/markets)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="strata[nav_markets_label]" value="{{ $strataData['nav_markets_label'] ?? 'Live Markets' }}" class="form-control" placeholder="Live Markets">
+                                    <select name="strata[nav_show_markets]" class="form-select" style="max-width: 92px;">
+                                        <option value="yes" {{ ($strataData['nav_show_markets'] ?? 'yes') !== 'no' ? 'selected' : '' }}>Show</option>
+                                        <option value="no" {{ ($strataData['nav_show_markets'] ?? 'yes') === 'no' ? 'selected' : '' }}>Hide</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label f-w-600 f-12">Licensing &amp; Compliance (/licensing)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="strata[nav_licensing_label]" value="{{ $strataData['nav_licensing_label'] ?? 'Licensing & Compliance' }}" class="form-control" placeholder="Licensing & Compliance">
+                                    <select name="strata[nav_show_licensing]" class="form-select" style="max-width: 92px;">
+                                        <option value="yes" {{ ($strataData['nav_show_licensing'] ?? 'yes') !== 'no' ? 'selected' : '' }}>Show</option>
+                                        <option value="no" {{ ($strataData['nav_show_licensing'] ?? 'yes') === 'no' ? 'selected' : '' }}>Hide</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

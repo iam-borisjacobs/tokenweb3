@@ -76,17 +76,62 @@ class HomePageController extends Controller
         ));
     }
 
+    //Dedicated Investment Plans route
+    public function plans()
+    {
+        $settings = Settings::where('id', '=', '1')->first();
+        $view = $this->getThemeView('plans', $settings);
+        if (!view()->exists($view)) {
+            $view = 'home.strata.plans';
+        }
+        $mainPlans = $this->getMainPlans();
+
+        return view($view)
+            ->with(array(
+                'plans' => $mainPlans,
+                'mplans' => $mainPlans,
+                'pplans' => Plans::where('type', 'Promo')->get(),
+                'faqs' => Faq::orderby('id', 'desc')->get(),
+                'title' => 'Investment Plans',
+                'settings' => $settings,
+            ));
+    }
+
+    //Live Markets & Asset Desk route
+    public function markets()
+    {
+        $settings = Settings::where('id', '=', '1')->first();
+        $view = $this->getThemeView('markets', $settings);
+        if (!view()->exists($view)) {
+            $view = 'home.strata.markets';
+        }
+        $mainPlans = $this->getMainPlans();
+
+        return view($view)
+            ->with(array(
+                'plans' => $mainPlans,
+                'mplans' => $mainPlans,
+                'title' => 'Live Markets & Asset Desk',
+                'settings' => $settings,
+            ));
+    }
+
     //Licensing and registration route
     public function licensing()
     {
         $settings = Settings::where('id', '=', '1')->first();
         $view = $this->getThemeView('licensing', $settings);
+        if (!view()->exists($view)) {
+            $view = 'home.strata.licensing';
+        }
+        $mainPlans = $this->getMainPlans();
 
         return view($view)
             ->with(array(
-                'mplans' => Plans::where('type', 'Main')->get(),
+                'plans' => $mainPlans,
+                'mplans' => $mainPlans,
                 'pplans' => Plans::where('type', 'Promo')->get(),
-                'title' => 'Licensing, regulation and registration',
+                'title' => 'Licensing, Regulation & Compliance',
                 'settings' => $settings,
             ));
     }

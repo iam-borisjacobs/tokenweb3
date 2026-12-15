@@ -236,6 +236,16 @@ class Settings extends Model
             'nav_about_label' => 'About',
             'nav_faq_label' => 'FAQs',
             'nav_contact_label' => 'Contact',
+            'nav_more_label' => 'More',
+            'nav_markets_label' => 'Live Markets',
+            'nav_licensing_label' => 'Licensing & Compliance',
+            'nav_show_platform' => 'yes',
+            'nav_show_plans' => 'yes',
+            'nav_show_about' => 'yes',
+            'nav_show_faq' => 'yes',
+            'nav_show_contact' => 'yes',
+            'nav_show_markets' => 'yes',
+            'nav_show_licensing' => 'yes',
 
             // Hero Section
             'hero_line_1' => 'Trust and Security',

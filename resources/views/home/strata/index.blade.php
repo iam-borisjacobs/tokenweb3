@@ -1024,6 +1024,13 @@
               </ul>
             </div>
           </div>
+
+          <div class="plans-page-cta-row lp-reveal">
+            <a href="{{ route('frontend.plans') }}" class="faq-help-link">
+              <span>Explore Full Investment Plans &amp; Live ROI Calculator</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
       </section>
       @endif

@@ -21,4 +21,7 @@ Route::get('contact', [HomePageController::class, 'contact'])->name('contact');
 Route::post('contact', [HomePageController::class, 'sendcontact'])->name('contact.send');
 Route::get('faq', [HomePageController::class, 'faq'])->name('faq');
 Route::get('services', [HomePageController::class, 'services'])->name('services');
+Route::get('plans', [HomePageController::class, 'plans'])->name('frontend.plans');
+Route::get('markets', [HomePageController::class, 'markets'])->name('markets');
+Route::get('licensing', [HomePageController::class, 'licensing'])->name('licensing');
 Route::get('security', [HomePageController::class, 'security'])->name('security');

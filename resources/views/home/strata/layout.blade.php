@@ -247,7 +247,7 @@
                   <h3 class="footer-col-title">{{ $strata['footer_col1_title'] }}</h3>
                   <ul class="footer-col-list">
                     <li><a href="{{ route('about') }}" class="footer-link">About {{ $siteName }}</a></li>
-                    <li><a href="{{ route('home') }}#investment-plans" class="footer-link">Investment Plans</a></li>
+                    <li><a href="{{ route('frontend.plans') }}" class="footer-link">Investment Plans</a></li>
                     <li><a href="{{ route('services') }}" class="footer-link">Platform &amp; Services</a></li>
                     <li><a href="{{ route('faq') }}" class="footer-link">Investor FAQs</a></li>
                   </ul>
@@ -257,7 +257,7 @@
                   <h3 class="footer-col-title">{{ $strata['footer_col2_title'] }}</h3>
                   <ul class="footer-col-list">
                     <li><a href="{{ route('security') }}" class="footer-link">Vault Security</a></li>
-                    <li><a href="{{ route('contact') }}" class="footer-link">Contact Support</a></li>
+                    <li><a href="{{ route('licensing') }}" class="footer-link">Licensing &amp; Compliance</a></li>
                     <li><a href="{{ route('terms') }}" class="footer-link">Terms of Service</a></li>
                     <li><a href="{{ route('privacy') }}" class="footer-link">Privacy Policy</a></li>
                   </ul>
@@ -273,8 +273,8 @@
                       <li><a href="{{ route('login') }}" class="footer-link">{{ $strata['header_login_text'] }}</a></li>
                       <li><a href="{{ route('register') }}" class="footer-link">Create Account</a></li>
                     @endauth
-                    <li><a href="{{ route('home') }}#platform" class="footer-link">Multi-Asset Desk</a></li>
-                    <li><a href="{{ route('home') }}#portfolio" class="footer-link">How It Works</a></li>
+                    <li><a href="{{ route('markets') }}" class="footer-link">Live Markets</a></li>
+                    <li><a href="{{ route('contact') }}" class="footer-link">Contact Support</a></li>
                   </ul>
                 </div>
               </nav>

@@ -454,8 +454,41 @@
   }
 
   /* ----------------------------------------------------------------------
-     3. Smaller-Screen Glass Dropdown Menu
+     3. Smaller-Screen Glass Dropdown Menu & Desktop "More ▾" Dropdown
      ---------------------------------------------------------------------- */
+  var navDropdowns = Array.prototype.slice.call(document.querySelectorAll('[data-nav-dropdown]'));
+
+  function closeAllNavDropdowns(exceptEl) {
+    navDropdowns.forEach(function (dd) {
+      if (exceptEl && dd === exceptEl) return;
+      dd.classList.remove('is-open');
+      var trig = dd.querySelector('[data-nav-dropdown-trigger]');
+      if (trig) trig.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  navDropdowns.forEach(function (dd) {
+    var trig = dd.querySelector('[data-nav-dropdown-trigger]');
+    if (!trig) return;
+    trig.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var willOpen = !dd.classList.contains('is-open');
+      closeAllNavDropdowns(dd);
+      dd.classList.toggle('is-open', willOpen);
+      trig.setAttribute('aria-expanded', String(willOpen));
+    });
+  });
+
+  if (navDropdowns.length) {
+    document.addEventListener('click', function (e) {
+      var inside = navDropdowns.some(function (dd) {
+        return dd.contains(e.target);
+      });
+      if (!inside) closeAllNavDropdowns(null);
+    });
+  }
+
   var menuToggle = document.getElementById('menuToggle');
   var mobileDropdown = document.getElementById('mobileDropdown');
 
@@ -598,6 +631,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       setMenuOpen(false);
+      closeAllNavDropdowns(null);
       closeModal();
     }
   });
@@ -917,15 +951,191 @@
   planCards.forEach(function (card) {
     card.addEventListener('click', function (e) {
       if (e.target.closest('a, button')) return;
-      selectSpotlightPlan(card.getAttribute('data-plan-card'));
+      var key = card.getAttribute('data-plan-card');
+      selectSpotlightPlan(key);
+      if (typeof window.__strataSyncRoiPlan === 'function') {
+        window.__strataSyncRoiPlan(key);
+      }
     });
     card.addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && e.target === card) {
         e.preventDefault();
-        selectSpotlightPlan(card.getAttribute('data-plan-card'));
+        var key = card.getAttribute('data-plan-card');
+        selectSpotlightPlan(key);
+        if (typeof window.__strataSyncRoiPlan === 'function') {
+          window.__strataSyncRoiPlan(key);
+        }
       }
     });
   });
+
+  // Dedicated /plans Page Live ROI Yield Calculator (Driven by DB Plans)
+  (function initRoiCalculator() {
+    var cfg = CONFIG.roiCalculator;
+    var selectEl = document.getElementById('roiPlanSelect');
+    var inputEl = document.getElementById('roiAmountInput');
+    var sliderEl = document.getElementById('roiAmountSlider');
+    var presetsEl = document.getElementById('roiPresets');
+    var rangeHintEl = document.getElementById('roiRangeHint');
+    var imgEl = document.getElementById('roiPlanImage');
+    var badgeEl = document.getElementById('roiPlanBadge');
+    var cycleLabelEl = document.getElementById('roiCycleLabel');
+    var cycleValEl = document.getElementById('roiCycleValue');
+    var durValEl = document.getElementById('roiDurationValue');
+    var profitValEl = document.getElementById('roiProfitValue');
+    var totalValEl = document.getElementById('roiTotalValue');
+
+    if (!cfg || !Array.isArray(cfg.plans) || !cfg.plans.length || !selectEl || !inputEl || !sliderEl) {
+      return;
+    }
+
+    var currency = cfg.currency || '$';
+    var plansByKey = {};
+    cfg.plans.forEach(function (p) {
+      plansByKey[p.key] = p;
+    });
+
+    function parseDurationToDays(expStr) {
+      var m = String(expStr || '7 Days').match(/(\d+)\s*([a-zA-Z]+)?/);
+      var num = m ? parseInt(m[1], 10) : 7;
+      var unit = m && m[2] ? m[2].toLowerCase() : 'days';
+      if (unit.indexOf('week') === 0) return num * 7;
+      if (unit.indexOf('month') === 0) return num * 30;
+      if (unit.indexOf('year') === 0) return num * 365;
+      return Math.max(1, num);
+    }
+
+    function countCycles(days, interval) {
+      var iv = String(interval || 'Daily').toLowerCase();
+      if (iv.indexOf('month') !== -1) return Math.max(1, Math.round(days / 30));
+      if (iv.indexOf('week') !== -1) return Math.max(1, Math.round(days / 7));
+      if (iv.indexOf('hour') !== -1) return days * 24;
+      if (iv.indexOf('30 min') !== -1) return days * 48;
+      if (iv.indexOf('10 min') !== -1) return days * 144;
+      return Math.max(1, days);
+    }
+
+    function fmtMoney(n) {
+      return currency + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function buildPresets(plan) {
+      if (!presetsEl) return;
+      presetsEl.innerHTML = '';
+      var min = Math.max(1, Number(plan.min) || 100);
+      var max = Math.max(min, Number(plan.max) || min * 10);
+      var mid1 = Math.round((min + (max - min) * 0.25) / 50) * 50 || min;
+      var mid2 = Math.round((min + (max - min) * 0.6) / 50) * 50 || max;
+      var vals = [min, mid1, mid2, max].filter(function (v, idx, arr) {
+        return v >= min && v <= max && arr.indexOf(v) === idx;
+      });
+
+      vals.forEach(function (v) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'strata-roi-preset-btn';
+        btn.textContent = currency + v.toLocaleString();
+        btn.setAttribute('data-roi-preset', String(v));
+        btn.addEventListener('click', function () {
+          inputEl.value = String(v);
+          sliderEl.value = String(v);
+          recalculate(plan, v);
+        });
+        presetsEl.appendChild(btn);
+      });
+    }
+
+    function recalculate(plan, rawAmt) {
+      if (!plan) return;
+      var min = Math.max(0, Number(plan.min) || 0);
+      var max = Math.max(min, Number(plan.max) || min);
+      var amt = parseFloat(rawAmt);
+      if (isNaN(amt) || amt < min) amt = min;
+      if (amt > max) amt = max;
+
+      var isPct = plan.incrementType === 'percentage';
+      var days = parseDurationToDays(plan.duration);
+      var cycles = countCycles(days, plan.interval);
+      var perCycle = isPct ? (amt * (Number(plan.rate) / 100)) : Number(plan.rate);
+      var netProfit = perCycle * cycles + (Number(plan.gift) || 0);
+      var totalReturn = amt + netProfit;
+
+      if (cycleLabelEl) cycleLabelEl.textContent = 'Est. ' + (plan.interval || 'Daily') + ' Payout';
+      if (cycleValEl) cycleValEl.textContent = '+' + fmtMoney(perCycle);
+      if (durValEl) durValEl.textContent = plan.duration || '7 Days';
+      if (profitValEl) profitValEl.textContent = '+' + fmtMoney(netProfit);
+      if (totalValEl) totalValEl.textContent = fmtMoney(totalReturn);
+
+      if (presetsEl) {
+        Array.prototype.slice.call(presetsEl.querySelectorAll('[data-roi-preset]')).forEach(function (b) {
+          b.classList.toggle('is-active', Math.abs(parseFloat(b.getAttribute('data-roi-preset')) - amt) < 0.01);
+        });
+      }
+    }
+
+    function activatePlan(planKey) {
+      var plan = plansByKey[planKey] || cfg.plans[0];
+      if (!plan) return;
+      selectEl.value = plan.key;
+
+      var min = Math.max(0, Number(plan.min) || 0);
+      var max = Math.max(min, Number(plan.max) || min);
+      var step = max - min > 10000 ? 100 : (max - min > 1000 ? 50 : 10);
+
+      inputEl.min = String(min);
+      inputEl.max = String(max);
+      inputEl.value = String(min);
+
+      sliderEl.min = String(min);
+      sliderEl.max = String(max);
+      sliderEl.step = String(step);
+      sliderEl.value = String(min);
+
+      if (rangeHintEl) {
+        rangeHintEl.textContent = 'Range: ' + currency + min.toLocaleString() + ' – ' + currency + max.toLocaleString();
+      }
+      if (imgEl && plan.imageUrl) {
+        imgEl.onerror = function () {
+          this.onerror = null;
+          if (plan.fallbackImageUrl) this.src = plan.fallbackImageUrl;
+        };
+        imgEl.src = plan.imageUrl;
+        imgEl.alt = plan.name;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = plan.name + ' · ' + plan.rateDisplay;
+        badgeEl.classList.toggle('is-truck', Boolean(plan.isTruck));
+        badgeEl.classList.toggle('is-crypto', !plan.isTruck);
+      }
+
+      buildPresets(plan);
+      recalculate(plan, min);
+    }
+
+    selectEl.addEventListener('change', function () {
+      activatePlan(selectEl.value);
+    });
+
+    inputEl.addEventListener('input', function () {
+      var plan = plansByKey[selectEl.value] || cfg.plans[0];
+      sliderEl.value = inputEl.value;
+      recalculate(plan, inputEl.value);
+    });
+
+    sliderEl.addEventListener('input', function () {
+      var plan = plansByKey[selectEl.value] || cfg.plans[0];
+      inputEl.value = sliderEl.value;
+      recalculate(plan, sliderEl.value);
+    });
+
+    window.__strataSyncRoiPlan = function (key) {
+      if (plansByKey[key]) {
+        activatePlan(key);
+      }
+    };
+
+    activatePlan(cfg.plans[0].key);
+  })();
 
   // Interactive Investor FAQs Accordion
   var faqItems = Array.prototype.slice.call(document.querySelectorAll('#faqList .faq-item'));
