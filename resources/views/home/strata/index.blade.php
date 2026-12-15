@@ -11,22 +11,12 @@
     $planActionUrl = auth()->check() ? route('mplans') : route('register');
     $primaryHeroUrl = auth()->check() ? route('dashboard') : route('register');
 
-    $mod = is_array($settings->modules ?? null) ? $settings->modules : [];
-    $showCryptoPlans = !array_key_exists('investment_crypto', $mod) || !empty($mod['investment_crypto']);
-    $showTruckPlans = !empty($mod['investment_truck']);
-
     $rawPlans = (isset($mplans) && $mplans->count() > 0)
         ? $mplans
         : ((isset($plans) && $plans->count() > 0) ? $plans : collect([]));
 
-    $displayPlans = $rawPlans->filter(function ($p) use ($showCryptoPlans, $showTruckPlans) {
-        $isTruck = method_exists($p, 'isTruck') ? $p->isTruck() : (strtolower($p->category ?? '') === 'truck');
-        return $isTruck ? $showTruckPlans : $showCryptoPlans;
-    })->values();
-
-    if ($displayPlans->isEmpty() && $rawPlans->isNotEmpty()) {
-        $displayPlans = $rawPlans->values();
-    }
+    $planVisibility = \App\Models\Plans::resolveFrontendVisibility($settings);
+    $displayPlans = \App\Models\Plans::filterForFrontend($rawPlans, $settings);
 
     $tierPresets = [
         'bronze' => [
@@ -67,44 +57,77 @@
 
     $normalizedPlans = [];
     foreach ($displayPlans as $idx => $p) {
+        $isTruckPlan = method_exists($p, 'isTruck')
+            ? $p->isTruck()
+            : (strtolower(trim((string) ($p->category ?? ''))) === 'truck');
+        $categoryKey = $isTruckPlan ? 'truck' : 'crypto';
+        $categoryLabel = method_exists($p, 'getCategoryLabelAttribute')
+            ? $p->category_label
+            : ($isTruckPlan ? 'Trucking & Assets' : 'Crypto & Trading');
+
         $nameLower = strtolower($p->name ?? '');
-        if (str_contains($nameLower, 'diamond') || str_contains($nameLower, 'vip') || str_contains($nameLower, 'sovereign')) {
+        if ($isTruckPlan) {
+            $tierKey = 'truck';
+            $preset = $tierPresets[$tierOrder[$idx % 4]];
+        } elseif (str_contains($nameLower, 'diamond') || str_contains($nameLower, 'vip') || str_contains($nameLower, 'sovereign')) {
             $tierKey = 'diamond';
+            $preset = $tierPresets['diamond'];
         } elseif (str_contains($nameLower, 'gold') || str_contains($nameLower, 'institutional') || str_contains($nameLower, 'pro')) {
             $tierKey = 'gold';
+            $preset = $tierPresets['gold'];
         } elseif (str_contains($nameLower, 'silver') || str_contains($nameLower, 'growth')) {
             $tierKey = 'silver';
+            $preset = $tierPresets['silver'];
         } elseif (str_contains($nameLower, 'bronze') || str_contains($nameLower, 'starter') || str_contains($nameLower, 'basic')) {
             $tierKey = 'bronze';
+            $preset = $tierPresets['bronze'];
         } else {
             $tierKey = $tierOrder[$idx % 4];
+            $preset = $tierPresets[$tierKey];
         }
 
-        $preset = $tierPresets[$tierKey];
-        $isPct = strtolower($p->increment_type ?? 'Percentage') === 'percentage';
-        $rateDisplay = $isPct
-            ? ('+' . rtrim(rtrim((string) $p->increment_amount, '0'), '.') . '%')
-            : ('+' . $currency . number_format((float) $p->increment_amount));
+        $rateDisplay = \App\Models\Plans::formatRateDisplay($p, $currency);
         $intervalDisplay = !empty($p->increment_interval) ? $p->increment_interval : 'Daily';
         $minDisplay = $currency . number_format((float) $p->min_price);
         $maxDisplay = $currency . number_format((float) $p->max_price);
         $durationDisplay = !empty($p->expiration) ? $p->expiration : '7 Days';
-        $tagLabel = method_exists($p, 'isTruck') && $p->isTruck() ? 'Fleet & Assets' : $preset['tag'];
-        $shortTabName = trim(preg_replace('/\bplan\b/i', '', (string) $p->name)) ?: $p->name;
+        $tagLabel = $isTruckPlan ? 'Trucking & Assets' : $preset['tag'];
+        $cleanName = trim(preg_replace('/\bplan\b/i', '', (string) $p->name)) ?: $p->name;
+        $shortTabName = strlen($cleanName) > 15 ? explode(' ', $cleanName)[0] : $cleanName;
         $planKey = 'plan-' . $p->id;
-        $isFeatured = ($tierKey === 'gold') || ($displayPlans->count() >= 3 && $idx === 2 && !$displayPlans->contains(function($x){ return str_contains(strtolower($x->name ?? ''), 'gold'); }));
+        $isFeatured = (!$isTruckPlan && $tierKey === 'gold')
+            || ($displayPlans->count() >= 3 && $idx === 2 && !$displayPlans->contains(function($x){ return str_contains(strtolower($x->name ?? ''), 'gold'); }));
 
-        $highlights = [
-            $minDisplay . ' – ' . $maxDisplay . ' capital range',
-            'Automated ' . $rateDisplay . ' ' . strtolower($intervalDisplay) . ' drops',
-            'Duration: ' . $durationDisplay . ' · 100% protected principal',
-            !empty($p->expected_return) ? ('Expected Return: ' . $p->expected_return) : 'Instant withdrawals & 24/7 desk',
-        ];
+        $imageUrl = $p->image_url ?? asset('themes/ecx/assets/images/plans/' . ($isTruckPlan ? 'truck_logistics_fleet.jpg' : 'plan_gold_ecx.jpg'));
+        $fallbackImageUrl = $p->fallback_image_url ?? asset('themes/ecx/assets/images/plans/' . ($isTruckPlan ? 'truck_logistics_fleet.jpg' : 'plan_gold_ecx.jpg'));
+
+        $highlights = $isTruckPlan
+            ? [
+                $minDisplay . ' – ' . $maxDisplay . ' fleet allocation range',
+                'Automated ' . $rateDisplay . ' ' . strtolower($intervalDisplay) . ' freight payouts',
+                'Duration: ' . $durationDisplay . ' · 100% protected principal',
+                !empty($p->expected_return) ? ('Expected Return: ' . $p->expected_return) : 'Asset-backed commercial fleet & 24/7 desk',
+            ]
+            : [
+                $minDisplay . ' – ' . $maxDisplay . ' capital range',
+                'Automated ' . $rateDisplay . ' ' . strtolower($intervalDisplay) . ' drops',
+                'Duration: ' . $durationDisplay . ' · 100% protected principal',
+                !empty($p->expected_return) ? ('Expected Return: ' . $p->expected_return) : 'Instant withdrawals & 24/7 desk',
+            ];
+
+        $rightCopy = $isTruckPlan
+            ? ('Capital allocated into ' . $p->name . ' funds revenue-generating commercial fleet and logistics operations managed by ' . $siteName . ', delivering ' . $rateDisplay . ' ' . strtolower($intervalDisplay) . ' automated distributions over ' . $durationDisplay . ' with 100% protected principal.')
+            : ('Capital allocated into ' . $p->name . ' routes across ' . $siteName . ' market-neutral liquidity pools with ' . $rateDisplay . ' ' . strtolower($intervalDisplay) . ' automated distributions over ' . $durationDisplay . ' and protected principal.');
 
         $normalizedPlans[] = [
             'id' => $p->id,
             'key' => $planKey,
             'tier' => $tierKey,
+            'category' => $categoryKey,
+            'categoryLabel' => $categoryLabel,
+            'isTruck' => $isTruckPlan,
+            'imageUrl' => $imageUrl,
+            'fallbackImageUrl' => $fallbackImageUrl,
             'preset' => $preset,
             'name' => $p->name,
             'shortTab' => $shortTabName,
@@ -126,23 +149,29 @@
             'ctaUrl' => $planActionUrl,
             'rightTitle' => $p->name,
             'rightTag' => $tagLabel,
-            'rightCopy' => 'Capital allocated into ' . $p->name . ' routes across ' . $siteName . ' market-neutral liquidity pools with ' . $rateDisplay . ' ' . strtolower($intervalDisplay) . ' automated distributions over ' . $durationDisplay . ' and protected principal.',
+            'rightCopy' => $rightCopy,
             'included' => $highlights,
         ];
     }
 
-    if (empty($normalizedPlans)) {
+    if (empty($normalizedPlans) && $rawPlans->isEmpty()) {
         $fallbackSpecs = [
-            ['bronze', 'Bronze Plan', 'Bronze', 'Retail Pro', '+20%', 'Daily', '$1,000', '$4,999', '7 Days', '140%', false],
-            ['silver', 'Silver Plan', 'Silver', 'Growth Alpha', '+40%', 'Daily', '$5,000', '$24,999', '14 Days', '560%', false],
-            ['gold', 'Gold Plan', 'Gold', 'Institutional', '+60%', 'Daily', '$25,000', '$74,999', '21 Days', '1260%', true],
-            ['diamond', 'Diamond Plan', 'Diamond', 'VIP Sovereign', '+80%', 'Daily', '$75,000', '$150,000', '30 Days', '2400%', false],
+            ['bronze', 'Bronze Plan', 'Bronze', 'Retail Pro', '+20%', 'Daily', '$1,000', '$4,999', '7 Days', '140%', false, 'plan_bronze_ecx.jpg'],
+            ['silver', 'Silver Plan', 'Silver', 'Growth Alpha', '+40%', 'Daily', '$5,000', '$24,999', '14 Days', '560%', false, 'plan_silver_ecx.jpg'],
+            ['gold', 'Gold Plan', 'Gold', 'Institutional', '+60%', 'Daily', '$25,000', '$74,999', '21 Days', '1260%', true, 'plan_gold_ecx.jpg'],
+            ['diamond', 'Diamond Plan', 'Diamond', 'VIP Sovereign', '+80%', 'Daily', '$75,000', '$150,000', '30 Days', '2400%', false, 'plan_diamond_ecx.jpg'],
         ];
         foreach ($fallbackSpecs as $idx => $f) {
+            $fbImg = asset('themes/ecx/assets/images/plans/' . $f[11]);
             $normalizedPlans[] = [
                 'id' => $idx + 1,
                 'key' => 'plan-' . $f[0],
                 'tier' => $f[0],
+                'category' => 'crypto',
+                'categoryLabel' => 'Crypto & Trading',
+                'isTruck' => false,
+                'imageUrl' => $fbImg,
+                'fallbackImageUrl' => asset('themes/ecx/assets/images/plans/plan_gold_ecx.jpg'),
                 'preset' => $tierPresets[$f[0]],
                 'name' => $f[1],
                 'shortTab' => $f[2],
@@ -175,6 +204,21 @@
         }
     }
 
+    $cryptoPlansCount = count(array_filter($normalizedPlans, fn($x) => !$x['isTruck']));
+    $truckPlansCount = count(array_filter($normalizedPlans, fn($x) => $x['isTruck']));
+    $hasBothCategories = ($cryptoPlansCount > 0 && $truckPlansCount > 0);
+    $hasOnlyTruckPlans = ($truckPlansCount > 0 && $cryptoPlansCount === 0);
+
+    $defaultPlansIntro = \App\Models\Settings::getStrataDefaults($siteName)['plans_intro'];
+    $plansIntroText = $strata['plans_intro'] ?? $defaultPlansIntro;
+    if ($plansIntroText === $defaultPlansIntro) {
+        if ($hasOnlyTruckPlans) {
+            $plansIntroText = 'Asset-backed commercial trucking and logistics investment packages built for automated recurring payouts, segregated principal protection, and transparent performance.';
+        } elseif ($hasBothCategories) {
+            $plansIntroText = 'Structured Web3 crypto vaults and commercial fleet asset packages built for automated recurring returns, segregated principal protection, and transparent liquidity.';
+        }
+    }
+
     $spotlightJson = [];
     foreach ($normalizedPlans as $np) {
         $spotlightJson[$np['key']] = [
@@ -189,9 +233,14 @@
             'rightTag' => $np['rightTag'],
             'rightCopy' => $np['rightCopy'],
             'included' => $np['included'],
+            'imageUrl' => $np['imageUrl'],
+            'fallbackImageUrl' => $np['fallbackImageUrl'],
+            'isTruck' => $np['isTruck'],
+            'category' => $np['category'],
+            'categoryLabel' => $np['categoryLabel'],
         ];
     }
-    $firstPlan = $normalizedPlans[0];
+    $firstPlan = $normalizedPlans[0] ?? null;
 @endphp
 
     <div class="viewport-shell" id="top">
@@ -793,37 +842,64 @@
       </section>
 
       <!-- Section 5: Dynamic Investment Plans (Synced Live with Admin → Investment Plans) -->
+      @if(!empty($normalizedPlans) && $firstPlan)
       <section class="lp-section" id="investment-plans" aria-labelledby="plans-heading">
         <div class="lp-container">
-          <div class="plans-header lp-reveal">
-            <h2 id="plans-heading" class="lp-heading">
-              {{ $strata['plans_heading_prefix'] }} <span class="lp-heading-accent">{{ $strata['plans_heading_accent'] }}</span>
-            </h2>
-            <p class="lp-copy">{{ $strata['plans_intro'] }}</p>
+          <div class="plans-header-row lp-reveal">
+            <div class="plans-header">
+              <h2 id="plans-heading" class="lp-heading">
+                {{ $strata['plans_heading_prefix'] }} <span class="lp-heading-accent">{{ $strata['plans_heading_accent'] }}</span>
+              </h2>
+              <p class="lp-copy">{{ $plansIntroText }}</p>
+            </div>
+
+            @if($hasBothCategories)
+              <div class="plans-filter-bar" role="tablist" aria-label="Filter investment plans by category">
+                <button type="button" class="plans-filter-btn is-active" data-plan-filter="all" role="tab" aria-selected="true">
+                  <span>All Plans</span>
+                  <span class="plans-filter-count">{{ count($normalizedPlans) }}</span>
+                </button>
+                <button type="button" class="plans-filter-btn" data-plan-filter="crypto" role="tab" aria-selected="false">
+                  <svg class="plans-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-4v-3zm0 3h4.5a1.5 1.5 0 0 1 0 3H9.5v-3z"></path></svg>
+                  <span>Crypto &amp; Trading</span>
+                  <span class="plans-filter-count">{{ $cryptoPlansCount }}</span>
+                </button>
+                <button type="button" class="plans-filter-btn" data-plan-filter="truck" role="tab" aria-selected="false">
+                  <svg class="plans-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                  <span>Trucking &amp; Assets</span>
+                  <span class="plans-filter-count">{{ $truckPlansCount }}</span>
+                </button>
+              </div>
+            @endif
           </div>
 
-          <div class="plans-grid lp-reveal">
+          <div class="plans-grid lp-reveal" data-plans-grid data-visible-count="{{ count($normalizedPlans) }}">
             @foreach($normalizedPlans as $index => $np)
-              @php $pPreset = $np['preset']; @endphp
               <article
-                class="plan-card plan-card--{{ $np['tier'] }} {{ $index === 0 ? 'is-selected-plan' : '' }} {{ $np['isFeatured'] ? 'is-featured-plan' : '' }}"
+                class="plan-card plan-card--{{ $np['tier'] }} {{ $np['isTruck'] ? 'plan-card--truck' : 'plan-card--crypto' }} {{ $index === 0 ? 'is-selected-plan' : '' }} {{ $np['isFeatured'] ? 'is-featured-plan' : '' }}"
                 data-plan-card="{{ $np['key'] }}"
+                data-plan-category="{{ $np['category'] }}"
                 tabindex="0"
               >
-                <div class="plan-banner">
-                  <span class="plan-tier-badge plan-tier-badge--{{ $np['tier'] }}">{{ $np['tag'] }}</span>
-                  <svg class="plan-crest" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="crestGrad-{{ $np['key'] }}" x1="14" y1="8" x2="66" y2="72" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="{{ $pPreset['stops'][0] }}"></stop>
-                        <stop offset="50%" stop-color="{{ $pPreset['stops'][1] }}"></stop>
-                        <stop offset="100%" stop-color="{{ $pPreset['stops'][2] }}"></stop>
-                      </linearGradient>
-                    </defs>
-                    <path d="M40 7L66 19V42C66 57.2 54.8 68.4 40 73C25.2 68.4 14 57.2 14 42V19L40 7Z" fill="url(#crestGrad-{{ $np['key'] }})" stroke="{{ $pPreset['stroke'] }}" stroke-opacity="0.65" stroke-width="1.6"></path>
-                    <path d="M40 16L58 24.5V41.5C58 52.2 50.2 60 40 63.6C29.8 60 22 52.2 22 41.5V24.5L40 16Z" fill="{{ $pPreset['innerBg'] }}" fill-opacity="0.72" stroke="{{ $pPreset['innerStroke'] }}" stroke-opacity="0.52" stroke-width="1.2"></path>
-                    <text x="40" y="48" text-anchor="middle" fill="{{ $pPreset['letter'] }}" font-family="DM Sans, Inter, sans-serif" font-weight="700" font-size="26">{{ $brandInitial }}</text>
-                  </svg>
+                <div class="plan-banner plan-banner--photo">
+                  <img
+                    class="plan-banner-img"
+                    src="{{ $np['imageUrl'] }}"
+                    alt="{{ $np['name'] }}"
+                    loading="lazy"
+                    onerror="this.onerror=null; this.src='{{ $np['fallbackImageUrl'] }}';"
+                  />
+                  <div class="plan-banner-overlay" aria-hidden="true"></div>
+                  <span class="plan-tier-badge plan-tier-badge--{{ $np['tier'] }}">
+                    @if($np['isTruck'])
+                      <svg class="plan-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="15" height="12" rx="1"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.2"></circle><circle cx="18.5" cy="18.5" r="2.2"></circle></svg>
+                    @endif
+                    <span>{{ $np['tag'] }}</span>
+                  </span>
+                  <span class="plan-duration-badge">
+                    <svg class="plan-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+                    <span>{{ $np['duration'] }}</span>
+                  </span>
                 </div>
 
                 <div class="plan-body">
@@ -853,12 +929,14 @@
                     </li>
                     <li class="plan-spec-item">
                       <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.3 5 8.8 9.8 3.6"></polyline></svg></span>
-                      <span><strong>{{ $np['interval'] }} Drops:</strong> Fully Automated</span>
+                      <span><strong>{{ $np['interval'] }} {{ $np['isTruck'] ? 'Payouts' : 'Drops' }}:</strong> Fully Automated</span>
                     </li>
                     <li class="plan-spec-item">
                       <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.3 5 8.8 9.8 3.6"></polyline></svg></span>
                       @if(!empty($np['expectedReturn']))
                         <span><strong>Expected Return:</strong> {{ $np['expectedReturn'] }}</span>
+                      @elseif($np['isTruck'])
+                        <span><strong>Asset Class:</strong> Verified Commercial Fleet</span>
                       @else
                         <span><strong>Support:</strong> 24/7 Dedicated Desk</span>
                       @endif
@@ -891,6 +969,8 @@
                       role="tab"
                       aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
                       data-spotlight-plan="{{ $np['key'] }}"
+                      data-plan-category="{{ $np['category'] }}"
+                      title="{{ $np['name'] }}"
                     >{{ $np['shortTab'] }}</button>
                   @endforeach
                 </div>
@@ -912,6 +992,21 @@
             </div>
 
             <div class="plan-spotlight-right">
+              <div class="spotlight-media-preview">
+                <img
+                  id="spotlightPlanImage"
+                  class="spotlight-media-img"
+                  src="{{ $firstPlan['imageUrl'] }}"
+                  alt="{{ $firstPlan['name'] }}"
+                  onerror="this.onerror=null; this.src='{{ $firstPlan['fallbackImageUrl'] }}';"
+                />
+                <div class="spotlight-media-overlay" aria-hidden="true"></div>
+                <span
+                  id="spotlightMediaCategory"
+                  class="spotlight-media-badge {{ $firstPlan['isTruck'] ? 'is-truck' : 'is-crypto' }}"
+                >{{ $firstPlan['categoryLabel'] }}</span>
+              </div>
+
               <div class="spotlight-right-head">
                 <h3 class="spotlight-right-title" id="spotlightRightTitle">{{ $firstPlan['rightTitle'] }}</h3>
                 <span class="spotlight-right-tag" id="spotlightRightTag">{{ $firstPlan['rightTag'] }}</span>
@@ -931,6 +1026,7 @@
           </div>
         </div>
       </section>
+      @endif
 
       <!-- Section 6: Dynamic Investor FAQs (Synced Live with Admin → Frontend Settings → FAQs) -->
       <section class="lp-section" id="faqs" aria-labelledby="faqs-heading">
@@ -993,7 +1089,7 @@
                     </button>
                     <div class="faq-panel" id="faq-panel-def-3">
                       <div class="faq-panel-inner">
-                        <p class="faq-answer">You can get started immediately from {{ $firstPlan['min'] }} on our {{ $firstPlan['name'] }} tier, with smooth scaling across all available investment plans inside your dashboard.</p>
+                        <p class="faq-answer">You can get started immediately from {{ $firstPlan['min'] ?? ($currency . '100') }} on our {{ $firstPlan['name'] ?? 'entry' }} tier, with smooth scaling across all available investment plans inside your dashboard.</p>
                       </div>
                     </div>
                   </div>

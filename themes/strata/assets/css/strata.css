@@ -3453,6 +3453,20 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
 /* --------------------------------------------------------------------------
    Section 5: Investment Plans (4-Tier Grid + Most Popular Detailed Spotlight)
    -------------------------------------------------------------------------- */
+.plans-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+  margin-bottom: 40px;
+}
+
+.plans-header-row .plans-header {
+  margin-bottom: 0;
+  flex: 1 1 460px;
+}
+
 .plans-header {
   max-width: 780px;
   margin-bottom: 44px;
@@ -3462,11 +3476,98 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   margin-top: 14px;
 }
 
+.plans-filter-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.plans-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nav-grey);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.plans-filter-btn:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.plans-filter-btn.is-active {
+  background: linear-gradient(135deg, var(--violet-start) 0%, var(--violet-end) 100%);
+  border-color: rgba(159, 240, 236, 0.45);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(77, 25, 177, 0.4);
+}
+
+.plans-filter-btn[data-plan-filter='truck'].is-active {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-color: rgba(254, 243, 199, 0.5);
+  color: #111827;
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.36);
+}
+
+.plans-filter-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.plans-filter-count {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+}
+
+.plans-filter-btn[data-plan-filter='truck'].is-active .plans-filter-count {
+  background: rgba(17, 24, 39, 0.16);
+}
+
 .plans-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
   align-items: stretch;
+}
+
+.plans-grid[data-visible-count='1'] {
+  grid-template-columns: minmax(0, 390px);
+  justify-content: center;
+}
+
+.plans-grid[data-visible-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
+}
+
+.plans-grid[data-visible-count='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.plan-card.is-filtered-hidden,
+.spotlight-tab.is-filtered-hidden {
+  display: none !important;
 }
 
 .plan-card {
@@ -3526,6 +3627,43 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+.plan-banner.plan-banner--photo {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  min-height: 158px;
+  padding: 0;
+  display: block;
+  background: #0b1120 !important;
+}
+
+.plan-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.plan-card:hover .plan-banner-img {
+  transform: scale(1.06);
+}
+
+.plan-banner-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 12, 22, 0.24) 0%,
+    rgba(10, 12, 22, 0.02) 45%,
+    rgba(10, 12, 22, 0.58) 100%
+  );
+}
+
 .plan-card--bronze .plan-banner {
   background:
     radial-gradient(circle at 50% 38%, rgba(217, 138, 68, 0.32) 0%, rgba(111, 90, 220, 0.14) 54%, rgba(16, 15, 23, 0.92) 100%);
@@ -3546,41 +3684,87 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
     radial-gradient(circle at 50% 36%, rgba(110, 206, 255, 0.28) 0%, rgba(77, 25, 177, 0.32) 54%, rgba(14, 14, 24, 0.94) 100%);
 }
 
+.plan-card--truck .plan-banner {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(245, 158, 11, 0.28) 0%, rgba(30, 41, 59, 0.55) 54%, rgba(11, 17, 32, 0.96) 100%);
+}
+
 .plan-tier-badge {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 5px 11px;
   border-radius: 999px;
   font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.34);
+}
+
+.plan-badge-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.plan-duration-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 15, 28, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
 }
 
 .plan-tier-badge--bronze {
-  background: linear-gradient(135deg, #c67632 0%, #8e4c19 100%);
+  background: linear-gradient(135deg, rgba(198, 118, 50, 0.94) 0%, rgba(142, 76, 25, 0.94) 100%);
   color: #fff8f0;
 }
 
 .plan-tier-badge--silver {
-  background: linear-gradient(135deg, #8c98b0 0%, #586278 100%);
+  background: linear-gradient(135deg, rgba(140, 152, 176, 0.94) 0%, rgba(88, 98, 120, 0.94) 100%);
   color: #f6f8ff;
 }
 
 .plan-tier-badge--gold {
-  background: linear-gradient(135deg, var(--violet-end) 0%, var(--violet-start) 100%);
-  border-color: rgba(159, 240, 236, 0.52);
+  background: linear-gradient(135deg, rgba(111, 90, 220, 0.94) 0%, rgba(77, 25, 177, 0.94) 100%);
+  border-color: rgba(159, 240, 236, 0.55);
   color: #e9fffd;
 }
 
 .plan-tier-badge--diamond {
-  background: linear-gradient(135deg, #17a5a0 0%, #3764d8 100%);
+  background: linear-gradient(135deg, rgba(23, 165, 160, 0.94) 0%, rgba(55, 100, 216, 0.94) 100%);
   color: #eefcff;
+}
+
+.plan-tier-badge--truck {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.96) 0%, rgba(217, 119, 6, 0.96) 100%);
+  border-color: rgba(254, 243, 199, 0.55);
+  color: #111827;
 }
 
 .plan-crest {
@@ -3830,8 +4014,8 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
 
 .spotlight-tabs {
   margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 5px;
   padding: 4px;
   border-radius: 12px;
@@ -3840,7 +4024,10 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
 }
 
 .spotlight-tab {
+  flex: 1 1 82px;
+  min-width: 0;
   height: 33px;
+  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
@@ -3848,6 +4035,9 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -3938,6 +4128,71 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.spotlight-media-preview {
+  position: relative;
+  width: 100%;
+  height: 158px;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: #0b1120;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+.spotlight-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.plan-spotlight:hover .spotlight-media-img {
+  transform: scale(1.03);
+}
+
+.spotlight-media-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 12, 22, 0.08) 0%,
+    rgba(10, 12, 22, 0.56) 100%
+  );
+}
+
+.spotlight-media-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.spotlight-media-badge.is-crypto {
+  background: rgba(99, 98, 231, 0.9);
+  color: #ffffff;
+  border: 1px solid rgba(159, 240, 236, 0.45);
+}
+
+.spotlight-media-badge.is-truck {
+  background: rgba(245, 158, 11, 0.96);
+  color: #111827;
+  border: 1px solid rgba(254, 243, 199, 0.6);
 }
 
 .spotlight-right-head {
@@ -4736,6 +4991,41 @@ html[data-theme='light'] .footer-top-btn:hover {
   border-color: var(--violet-start);
 }
 
+html[data-theme='light'] .plans-filter-bar {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(20, 17, 38, 0.12);
+  box-shadow: 0 8px 22px rgba(24, 18, 56, 0.06);
+}
+
+html[data-theme='light'] .plans-filter-btn {
+  color: #4b4866;
+}
+
+html[data-theme='light'] .plans-filter-btn:hover {
+  color: #141126;
+  background: rgba(77, 25, 177, 0.07);
+}
+
+html[data-theme='light'] .plans-filter-btn.is-active {
+  color: #ffffff;
+}
+
+html[data-theme='light'] .plans-filter-btn[data-plan-filter='truck'].is-active {
+  color: #111827;
+}
+
+html[data-theme='light'] .plans-filter-count {
+  background: rgba(20, 17, 38, 0.08);
+}
+
+html[data-theme='light'] .plans-filter-btn.is-active .plans-filter-count {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+html[data-theme='light'] .plans-filter-btn[data-plan-filter='truck'].is-active .plans-filter-count {
+  background: rgba(17, 24, 39, 0.16);
+}
+
 html[data-theme='light'] .plan-card {
   background: rgba(255, 255, 255, 0.88);
   border-color: rgba(20, 17, 38, 0.11);
@@ -4751,24 +5041,29 @@ html[data-theme='light'] .plan-card.is-featured-plan {
     0 0 0 1px rgba(13, 138, 132, 0.28);
 }
 
-html[data-theme='light'] .plan-card--bronze .plan-banner {
+html[data-theme='light'] .plan-card--bronze .plan-banner:not(.plan-banner--photo) {
   background: radial-gradient(circle at 50% 38%, rgba(217, 138, 68, 0.24) 0%, rgba(111, 90, 220, 0.08) 60%, rgba(244, 243, 250, 0.95) 100%);
 }
 
-html[data-theme='light'] .plan-card--silver .plan-banner {
+html[data-theme='light'] .plan-card--silver .plan-banner:not(.plan-banner--photo) {
   background: radial-gradient(circle at 50% 38%, rgba(140, 152, 184, 0.24) 0%, rgba(111, 90, 220, 0.08) 60%, rgba(244, 243, 250, 0.95) 100%);
 }
 
-html[data-theme='light'] .plan-card--gold .plan-banner {
+html[data-theme='light'] .plan-card--gold .plan-banner:not(.plan-banner--photo) {
   background: radial-gradient(circle at 50% 36%, rgba(13, 138, 132, 0.2) 0%, rgba(111, 90, 220, 0.2) 56%, rgba(244, 243, 250, 0.96) 100%);
 }
 
-html[data-theme='light'] .plan-card--diamond .plan-banner {
+html[data-theme='light'] .plan-card--diamond .plan-banner:not(.plan-banner--photo) {
   background: radial-gradient(circle at 50% 36%, rgba(55, 100, 216, 0.2) 0%, rgba(13, 138, 132, 0.14) 56%, rgba(244, 243, 250, 0.96) 100%);
 }
 
 html[data-theme='light'] .plan-banner {
   border-bottom-color: rgba(20, 17, 38, 0.08);
+}
+
+html[data-theme='light'] .spotlight-media-preview {
+  border-color: rgba(20, 17, 38, 0.12);
+  box-shadow: 0 10px 24px rgba(24, 18, 56, 0.12);
 }
 
 html[data-theme='light'] .plan-return-rate,
@@ -4919,9 +5214,15 @@ html[data-theme='light'] .faq-visual-frame.fc-stage::before {
     transform: none;
   }
 
-  .plans-grid {
+  .plans-grid,
+  .plans-grid[data-visible-count='3'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
+  }
+
+  .plans-grid[data-visible-count='1'] {
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
   }
 
   .plan-spotlight {
@@ -5016,8 +5317,29 @@ html[data-theme='light'] .faq-visual-frame.fc-stage::before {
     transform: translate(calc(-50% + 4px), calc(-50% - 6px)) scale(0.64);
   }
 
-  .plans-grid {
+  .plans-grid,
+  .plans-grid[data-visible-count='1'],
+  .plans-grid[data-visible-count='2'],
+  .plans-grid[data-visible-count='3'] {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plans-filter-bar {
+    width: 100%;
+    border-radius: 16px;
+    justify-content: flex-start;
+  }
+
+  .plans-filter-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .spotlight-media-preview {
+    height: 140px;
+    margin-bottom: 12px;
   }
 
   /* Ultra-minimalist single-surface mobile spotlight */

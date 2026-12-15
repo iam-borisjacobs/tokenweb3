@@ -12,6 +12,71 @@ use Illuminate\Support\Facades\Storage;
 
 class InvPlanController extends Controller
 {
+    /**
+     * Shared default plan asset filenames that must never be deleted from disk when removing/replacing a plan image.
+     */
+    protected const PROTECTED_DEFAULT_IMAGES = [
+        'plan_bronze_ecx.jpg',
+        'plan_silver_ecx.jpg',
+        'plan_gold_ecx.jpg',
+        'plan_diamond_ecx.jpg',
+        'plan_bronze_badge.jpg',
+        'plan_silver_badge.jpg',
+        'plan_gold_badge.jpg',
+        'plan_diamond_badge.jpg',
+        'truck_logistics_fleet.jpg',
+        'truck_peterbilt_freight.jpg',
+        'truck_freightliner_cascadia.jpg',
+        'truck_volvo_bridge.jpg',
+    ];
+
+    /**
+     * Mirror a stored plan image across public & root theme asset folders for reliable serving.
+     */
+    protected function mirrorPlanImage(string $storedPath): void
+    {
+        $sourcePath = Storage::disk('public')->path($storedPath);
+        if (!is_file($sourcePath)) {
+            return;
+        }
+
+        $baseName = basename($storedPath);
+        $targets = [
+            public_path('photos'),
+            public_path('themes/ecx/assets/images/plans'),
+            base_path('themes/ecx/assets/images/plans'),
+        ];
+
+        foreach ($targets as $dir) {
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            if (is_dir($dir)) {
+                @copy($sourcePath, $dir . DIRECTORY_SEPARATOR . $baseName);
+            }
+        }
+    }
+
+    /**
+     * Delete a custom plan image from storage and mirrors without deleting shared default assets.
+     */
+    protected function deleteCustomPlanImage(?string $imagePath): void
+    {
+        if (empty($imagePath)) {
+            return;
+        }
+
+        $base = basename($imagePath);
+        if (in_array($base, self::PROTECTED_DEFAULT_IMAGES, true)) {
+            return;
+        }
+
+        Storage::disk('public')->delete($imagePath);
+        @unlink(public_path('photos/' . $base));
+        @unlink(public_path('themes/ecx/assets/images/plans/' . $base));
+        @unlink(base_path('themes/ecx/assets/images/plans/' . $base));
+    }
+
     // Add plan request
     public function addplan(Request $request)
     {
@@ -34,7 +99,7 @@ class InvPlanController extends Controller
         $plan->minr = $request['minr'];
         $plan->maxr = $request['maxr'];
         $plan->gift = $request['gift'] ?? 0;
-        $plan->expected_return = $request['return'];
+        $plan->expected_return = $request->input('return');
         $plan->increment_type = $request['t_type'];
         $plan->increment_interval = $request['t_interval'];
         $plan->increment_amount = $request['t_amount'];
@@ -47,12 +112,7 @@ class InvPlanController extends Controller
             if ($file && $file->isValid()) {
                 $storedPath = $file->store('photos', 'public');
                 $plan->image = $storedPath;
-
-                // Also mirror to public web directories for rock-solid availability
-                $baseName = basename($storedPath);
-                @copy($file->getRealPath(), public_path('photos/' . $baseName));
-                @copy($file->getRealPath(), public_path('themes/ecx/assets/images/plans/' . $baseName));
-                @copy($file->getRealPath(), base_path('themes/ecx/assets/images/plans/' . $baseName));
+                $this->mirrorPlanImage($storedPath);
             }
         }
 
@@ -79,13 +139,7 @@ class InvPlanController extends Controller
 
         // Handle image removal if requested
         if (!empty($request['remove_image']) && $request['remove_image'] == '1') {
-            if (!empty($plan->image)) {
-                $base = basename($plan->image);
-                Storage::disk('public')->delete($plan->image);
-                @unlink(public_path('photos/' . $base));
-                @unlink(public_path('themes/ecx/assets/images/plans/' . $base));
-                @unlink(base_path('themes/ecx/assets/images/plans/' . $base));
-            }
+            $this->deleteCustomPlanImage($plan->image);
             $plan->image = null;
         }
 
@@ -93,21 +147,10 @@ class InvPlanController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             if ($file && $file->isValid()) {
-                if (!empty($plan->image)) {
-                    $oldBase = basename($plan->image);
-                    Storage::disk('public')->delete($plan->image);
-                    @unlink(public_path('photos/' . $oldBase));
-                    @unlink(public_path('themes/ecx/assets/images/plans/' . $oldBase));
-                    @unlink(base_path('themes/ecx/assets/images/plans/' . $oldBase));
-                }
+                $this->deleteCustomPlanImage($plan->image);
                 $storedPath = $file->store('photos', 'public');
                 $plan->image = $storedPath;
-
-                // Also mirror to public web directories
-                $baseName = basename($storedPath);
-                @copy($file->getRealPath(), public_path('photos/' . $baseName));
-                @copy($file->getRealPath(), public_path('themes/ecx/assets/images/plans/' . $baseName));
-                @copy($file->getRealPath(), base_path('themes/ecx/assets/images/plans/' . $baseName));
+                $this->mirrorPlanImage($storedPath);
             }
         }
 
@@ -118,12 +161,18 @@ class InvPlanController extends Controller
         $plan->minr = $request['minr'];
         $plan->maxr = $request['maxr'];
         $plan->gift = $request['gift'] ?? 0;
-        $plan->expected_return = $request['return'];
+        if ($request->has('return')) {
+            $plan->expected_return = $request['return'];
+        }
         $plan->increment_type = $request['t_type'];
         $plan->increment_amount = $request['t_amount'];
         $plan->increment_interval = $request['t_interval'];
         $plan->expiration = $request['expiration'];
         $plan->category = $request->input('category', $plan->category ?? 'crypto');
+        // Normalize non-Promo plans to 'Main' so category conversions always reflect across admin & frontend
+        if (strtolower((string) $plan->type) !== 'promo') {
+            $plan->type = 'Main';
+        }
         $plan->save();
 
         return redirect()->back()->with('success', 'Plan Successfully Updated');
@@ -134,7 +183,7 @@ class InvPlanController extends Controller
     {
         $plan = Plans::find($id);
         if ($plan && !empty($plan->image)) {
-            Storage::disk('public')->delete($plan->image);
+            $this->deleteCustomPlanImage($plan->image);
         }
 
         // Delete this plan from every user account that has bought this plan

@@ -185,124 +185,80 @@
         </p>
       </div>
 
-      <!-- 4 Plan Cards Grid -->
+      @php
+        $currency = $settings->currency ?? '$';
+        $rawSvcPlans = (isset($mplans) && $mplans->count() > 0)
+            ? $mplans
+            : ((isset($plans) && $plans->count() > 0) ? $plans : collect([]));
+        $svcPlans = \App\Models\Plans::filterForFrontend($rawSvcPlans, $settings);
+        $svcPalette = [
+          'bronze' => ['border' => 'rgba(205, 127, 50, 0.35)', 'badgeBg' => 'rgba(205, 127, 50, 0.9)', 'badgeColor' => '#fff', 'accent' => '#cd7f32', 'label' => 'BRONZE TIER'],
+          'silver' => ['border' => 'rgba(148, 163, 184, 0.45)', 'badgeBg' => 'rgba(148, 163, 184, 0.92)', 'badgeColor' => '#0f172a', 'accent' => '#94a3b8', 'label' => 'SILVER TIER'],
+          'gold' => ['border' => 'rgba(245, 158, 11, 0.6)', 'badgeBg' => 'rgba(245, 158, 11, 0.95)', 'badgeColor' => '#000', 'accent' => '#f59e0b', 'label' => 'GOLD TIER'],
+          'diamond' => ['border' => 'rgba(0, 245, 155, 0.4)', 'badgeBg' => 'rgba(0, 245, 155, 0.9)', 'badgeColor' => '#000', 'accent' => '#00f59b', 'label' => 'DIAMOND TIER'],
+          'truck' => ['border' => 'rgba(245, 158, 11, 0.5)', 'badgeBg' => 'rgba(245, 158, 11, 0.95)', 'badgeColor' => '#0f172a', 'accent' => '#f59e0b', 'label' => 'TRUCKING & ASSETS'],
+        ];
+        $svcCycle = ['bronze', 'silver', 'gold', 'diamond'];
+      @endphp
+
+      <!-- Dynamic Plan Cards Grid (Synced with Admin Investment Plans & Active Modules) -->
       <div class="row g-4 justify-content-center">
-        
-        <!-- Bronze Plan -->
-        <div class="col-12 col-md-6 col-xl-3" data-aos="fade-up" data-aos-duration="800">
-          <div class="ecx-glass-card h-100 p-0 overflow-hidden d-flex flex-column" style="border: 1px solid rgba(205, 127, 50, 0.35);">
-            <div style="width: 100%; aspect-ratio: 16/9; overflow: hidden; position: relative;">
-              <img src="{{ asset('themes/ecx/assets/images/plans/plan_bronze_ecx.jpg') }}" alt="Bronze Tier" class="w-100 h-100" style="object-fit: cover;" onerror="this.src='{{ asset('themes/ecx/assets/images/banner/home4/tier_bronze_widescreen.png') }}';">
-              <span class="position-absolute top-0 end-0 m-2 badge px-2 py-1" style="background: rgba(205, 127, 50, 0.85); font-size: 10px; font-weight: 700;">BRONZE TIER</span>
-            </div>
-            <div class="p-4 d-flex flex-column flex-grow-1">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="text-white fw-bold mb-0">Bronze Plan</h5>
-                <span class="fs-4 fw-bold" style="color: #cd7f32;">20% <small class="text-white-50 fs-6">/ Daily</small></span>
+        @foreach($svcPlans as $plan)
+          @php
+            $isTruckPlan = method_exists($plan, 'isTruck') ? $plan->isTruck() : (strtolower((string) ($plan->category ?? '')) === 'truck');
+            $nameLow = strtolower($plan->name ?? '');
+            if ($isTruckPlan) {
+              $pKey = 'truck';
+            } elseif (str_contains($nameLow, 'diamond') || str_contains($nameLow, 'vip')) {
+              $pKey = 'diamond';
+            } elseif (str_contains($nameLow, 'gold')) {
+              $pKey = 'gold';
+            } elseif (str_contains($nameLow, 'silver')) {
+              $pKey = 'silver';
+            } elseif (str_contains($nameLow, 'bronze')) {
+              $pKey = 'bronze';
+            } else {
+              $pKey = $svcCycle[$loop->index % 4];
+            }
+            $pal = $svcPalette[$pKey];
+            $isPop = (!$isTruckPlan && $pKey === 'gold');
+            $rateDisp = \App\Models\Plans::formatRateDisplay($plan, $currency);
+            $intervalDisp = $plan->increment_interval ?: 'Daily';
+          @endphp
+          <div class="col-12 col-md-6 col-xl-3" data-aos="fade-up" data-aos-duration="{{ 800 + (($loop->index % 4) * 100) }}">
+            <div class="ecx-glass-card h-100 p-0 overflow-hidden d-flex flex-column position-relative" style="border: {{ $isPop ? '2px' : '1px' }} solid {{ $pal['border'] }}; {{ $isPop ? 'box-shadow: 0 0 25px rgba(245, 158, 11, 0.2);' : '' }}">
+              @if($isPop)
+                <span class="position-absolute top-0 start-50 translate-middle badge rounded-pill px-3 py-1" style="background: #f59e0b; color: #000; font-size: 11px; font-weight: 800; z-index: 5;">
+                  MOST POPULAR
+                </span>
+              @endif
+              <div style="width: 100%; aspect-ratio: 16/9; overflow: hidden; position: relative; background: #0b1120;">
+                <img src="{{ $plan->image_url }}" alt="{{ $plan->name }}" class="w-100 h-100" style="object-fit: cover; object-position: center;" onerror="this.onerror=null; this.src='{{ $plan->fallback_image_url }}';">
+                <span class="position-absolute top-0 end-0 m-2 badge px-2 py-1" style="background: {{ $pal['badgeBg'] }}; color: {{ $pal['badgeColor'] }}; font-size: 10px; font-weight: 800;">
+                  @if($isTruckPlan)<i class="fa-solid fa-truck me-1"></i>@endif{{ $pal['label'] }}
+                </span>
               </div>
-              <ul class="list-unstyled d-flex flex-column gap-2 mb-4" style="font-size: 13.5px; color: #cbd5e1;">
-                <li class="d-flex justify-content-between"><span>Min Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}100</strong></li>
-                <li class="d-flex justify-content-between"><span>Max Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}4,999</strong></li>
-                <li class="d-flex justify-content-between"><span>Duration:</span> <strong class="text-white">7 Days</strong></li>
-                <li class="d-flex justify-content-between"><span>Capital Return:</span> <strong class="text-success">Yes, 100%</strong></li>
-                <li class="d-flex justify-content-between"><span>Support Desk:</span> <strong class="text-white">24/7 Standard</strong></li>
-              </ul>
-              <div class="mt-auto">
-                <a href="{{ auth()->check() ? url('/dashboard/mplans') : route('register') }}" class="trk-btn trk-btn--border trk-btn--primary w-100 text-center py-2">
-                  <span>Allocate Bronze</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Silver Plan -->
-        <div class="col-12 col-md-6 col-xl-3" data-aos="fade-up" data-aos-duration="900">
-          <div class="ecx-glass-card h-100 p-0 overflow-hidden d-flex flex-column" style="border: 1px solid rgba(148, 163, 184, 0.45);">
-            <div style="width: 100%; aspect-ratio: 16/9; overflow: hidden; position: relative;">
-              <img src="{{ asset('themes/ecx/assets/images/plans/plan_silver_ecx.jpg') }}" alt="Silver Tier" class="w-100 h-100" style="object-fit: cover;" onerror="this.src='{{ asset('themes/ecx/assets/images/banner/home4/tier_silver_widescreen.png') }}';">
-              <span class="position-absolute top-0 end-0 m-2 badge px-2 py-1" style="background: rgba(148, 163, 184, 0.9); font-size: 10px; font-weight: 700; color: #0f172a;">SILVER TIER</span>
-            </div>
-            <div class="p-4 d-flex flex-column flex-grow-1">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="text-white fw-bold mb-0">Silver Plan</h5>
-                <span class="fs-4 fw-bold" style="color: #94a3b8;">40% <small class="text-white-50 fs-6">/ Daily</small></span>
-              </div>
-              <ul class="list-unstyled d-flex flex-column gap-2 mb-4" style="font-size: 13.5px; color: #cbd5e1;">
-                <li class="d-flex justify-content-between"><span>Min Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}5,000</strong></li>
-                <li class="d-flex justify-content-between"><span>Max Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}24,999</strong></li>
-                <li class="d-flex justify-content-between"><span>Duration:</span> <strong class="text-white">14 Days</strong></li>
-                <li class="d-flex justify-content-between"><span>Capital Return:</span> <strong class="text-success">Yes, 100%</strong></li>
-                <li class="d-flex justify-content-between"><span>Support Desk:</span> <strong class="text-info">Dedicated Mgr</strong></li>
-              </ul>
-              <div class="mt-auto">
-                <a href="{{ auth()->check() ? url('/dashboard/mplans') : route('register') }}" class="trk-btn trk-btn--primary trk-btn--arrow w-100 text-center py-2">
-                  <span>Allocate Silver</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Gold Plan (Featured) -->
-        <div class="col-12 col-md-6 col-xl-3" data-aos="fade-up" data-aos-duration="1000">
-          <div class="ecx-glass-card h-100 p-0 overflow-hidden d-flex flex-column position-relative" style="border: 2px solid rgba(245, 158, 11, 0.6); box-shadow: 0 0 25px rgba(245, 158, 11, 0.2);">
-            <span class="position-absolute top-0 start-50 translate-middle badge rounded-pill px-3 py-1" style="background: #f59e0b; color: #000; font-size: 11px; font-weight: 800; z-index: 5;">
-              MOST POPULAR
-            </span>
-            <div style="width: 100%; aspect-ratio: 16/9; overflow: hidden; position: relative;">
-              <img src="{{ asset('themes/ecx/assets/images/plans/plan_gold_ecx.jpg') }}" alt="Gold Tier" class="w-100 h-100" style="object-fit: cover;" onerror="this.src='{{ asset('themes/ecx/assets/images/banner/home4/tier_gold_widescreen.png') }}';">
-              <span class="position-absolute top-0 end-0 m-2 badge px-2 py-1" style="background: rgba(245, 158, 11, 0.95); color: #000; font-size: 10px; font-weight: 800;">GOLD TIER</span>
-            </div>
-            <div class="p-4 d-flex flex-column flex-grow-1">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="text-white fw-bold mb-0">Gold Plan</h5>
-                <span class="fs-4 fw-bold" style="color: #f59e0b;">60% <small class="text-white-50 fs-6">/ Daily</small></span>
-              </div>
-              <ul class="list-unstyled d-flex flex-column gap-2 mb-4" style="font-size: 13.5px; color: #cbd5e1;">
-                <li class="d-flex justify-content-between"><span>Min Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}25,000</strong></li>
-                <li class="d-flex justify-content-between"><span>Max Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}49,999</strong></li>
-                <li class="d-flex justify-content-between"><span>Duration:</span> <strong class="text-white">21 Days</strong></li>
-                <li class="d-flex justify-content-between"><span>Capital Return:</span> <strong class="text-success">Yes, 100%</strong></li>
-                <li class="d-flex justify-content-between"><span>Support Desk:</span> <strong class="text-warning">VIP Priority</strong></li>
-              </ul>
-              <div class="mt-auto">
-                <a href="{{ auth()->check() ? url('/dashboard/mplans') : route('register') }}" class="trk-btn trk-btn--primary trk-btn--arrow w-100 text-center py-2" style="background: #f59e0b; border-color: #f59e0b; color: #000; font-weight: 800;">
-                  <span>Allocate Gold</span>
-                </a>
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                  <h5 class="text-white fw-bold mb-0">{{ $plan->name }}</h5>
+                  <span class="fs-5 fw-bold text-nowrap" style="color: {{ $pal['accent'] }};">{{ $rateDisp }} <small class="text-white-50 fs-6">/ {{ $intervalDisp }}</small></span>
+                </div>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-4" style="font-size: 13.5px; color: #cbd5e1;">
+                  <li class="d-flex justify-content-between"><span>Min Deposit:</span> <strong class="text-white">{{ $currency }}{{ number_format((float) $plan->min_price) }}</strong></li>
+                  <li class="d-flex justify-content-between"><span>Max Deposit:</span> <strong class="text-white">{{ $currency }}{{ number_format((float) $plan->max_price) }}</strong></li>
+                  <li class="d-flex justify-content-between"><span>Duration:</span> <strong class="text-white">{{ $plan->expiration }}</strong></li>
+                  <li class="d-flex justify-content-between"><span>Capital Return:</span> <strong class="text-success">Yes, 100%</strong></li>
+                  <li class="d-flex justify-content-between"><span>{{ $isTruckPlan ? 'Asset Backing:' : 'Support Desk:' }}</span> <strong class="text-white">{{ $isTruckPlan ? 'Verified Fleet' : '24/7 Dedicated' }}</strong></li>
+                </ul>
+                <div class="mt-auto">
+                  <a href="{{ auth()->check() ? url('/dashboard/mplans') : route('register') }}" class="trk-btn {{ $isPop ? 'trk-btn--primary trk-btn--arrow' : 'trk-btn--border trk-btn--primary' }} w-100 text-center py-2" @if($isPop) style="background: #f59e0b; border-color: #f59e0b; color: #000; font-weight: 800;" @endif>
+                    <span>Allocate {{ explode(' ', $plan->name)[0] }}</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- Diamond Plan -->
-        <div class="col-12 col-md-6 col-xl-3" data-aos="fade-up" data-aos-duration="1100">
-          <div class="ecx-glass-card h-100 p-0 overflow-hidden d-flex flex-column" style="border: 1px solid rgba(0, 245, 155, 0.4);">
-            <div style="width: 100%; aspect-ratio: 16/9; overflow: hidden; position: relative;">
-              <img src="{{ asset('themes/ecx/assets/images/plans/plan_diamond_ecx.jpg') }}" alt="Diamond Tier" class="w-100 h-100" style="object-fit: cover;" onerror="this.src='{{ asset('themes/ecx/assets/images/banner/home4/tier_diamond_widescreen.png') }}';">
-              <span class="position-absolute top-0 end-0 m-2 badge px-2 py-1" style="background: rgba(0, 245, 155, 0.9); color: #000; font-size: 10px; font-weight: 800;">DIAMOND TIER</span>
-            </div>
-            <div class="p-4 d-flex flex-column flex-grow-1">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="text-white fw-bold mb-0">Diamond Plan</h5>
-                <span class="fs-4 fw-bold" style="color: #00f59b;">100% <small class="text-white-50 fs-6">/ Daily</small></span>
-              </div>
-              <ul class="list-unstyled d-flex flex-column gap-2 mb-4" style="font-size: 13.5px; color: #cbd5e1;">
-                <li class="d-flex justify-content-between"><span>Min Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}50,000</strong></li>
-                <li class="d-flex justify-content-between"><span>Max Deposit:</span> <strong class="text-white">{{ $settings->currency ?? '$' }}150,000</strong></li>
-                <li class="d-flex justify-content-between"><span>Duration:</span> <strong class="text-white">30 Days</strong></li>
-                <li class="d-flex justify-content-between"><span>Capital Return:</span> <strong class="text-success">Yes, 100%</strong></li>
-                <li class="d-flex justify-content-between"><span>Support Desk:</span> <strong class="text-success">Institutional SLA</strong></li>
-              </ul>
-              <div class="mt-auto">
-                <a href="{{ auth()->check() ? url('/dashboard/mplans') : route('register') }}" class="trk-btn trk-btn--border trk-btn--primary w-100 text-center py-2">
-                  <span>Allocate Diamond</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
+        @endforeach
       </div>
     </div>
   </section>

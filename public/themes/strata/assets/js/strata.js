@@ -788,9 +788,11 @@
     });
   });
 
-  // Dynamic Investment Plans Spotlight Switcher (Driven by DB Plans)
+  // Dynamic Investment Plans Spotlight Switcher & Category Filter (Driven by DB Plans)
   var PLAN_DETAILS = CONFIG.plans || {};
+  var plansGrid = document.querySelector('[data-plans-grid]');
   var planCards = Array.prototype.slice.call(document.querySelectorAll('[data-plan-card]'));
+  var planFilterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-plan-filter]'));
   var spotlightTabs = Array.prototype.slice.call(document.querySelectorAll('[data-spotlight-plan]'));
   var spotlightKicker = document.getElementById('spotlightKicker');
   var spotlightLeftTitle = document.getElementById('spotlightLeftTitle');
@@ -803,10 +805,14 @@
   var spotlightRightTag = document.getElementById('spotlightRightTag');
   var spotlightRightCopy = document.getElementById('spotlightRightCopy');
   var spotlightIncludedList = document.getElementById('spotlightIncludedList');
+  var spotlightPlanImage = document.getElementById('spotlightPlanImage');
+  var spotlightMediaCategory = document.getElementById('spotlightMediaCategory');
+  var activeSpotlightKey = null;
 
   function selectSpotlightPlan(planKey) {
     var plan = PLAN_DETAILS[planKey];
     if (!plan) return;
+    activeSpotlightKey = planKey;
 
     planCards.forEach(function (card) {
       card.classList.toggle('is-selected-plan', card.getAttribute('data-plan-card') === planKey);
@@ -829,6 +835,23 @@
     if (spotlightRightTag) spotlightRightTag.textContent = plan.rightTag;
     if (spotlightRightCopy) spotlightRightCopy.textContent = plan.rightCopy;
 
+    if (spotlightPlanImage && plan.imageUrl) {
+      spotlightPlanImage.onerror = function () {
+        this.onerror = null;
+        if (plan.fallbackImageUrl) {
+          this.src = plan.fallbackImageUrl;
+        }
+      };
+      spotlightPlanImage.src = plan.imageUrl;
+      spotlightPlanImage.alt = plan.rightTitle || 'Investment Plan';
+    }
+
+    if (spotlightMediaCategory) {
+      spotlightMediaCategory.textContent = plan.categoryLabel || (plan.isTruck ? 'Trucking & Assets' : 'Crypto & Trading');
+      spotlightMediaCategory.classList.toggle('is-truck', Boolean(plan.isTruck));
+      spotlightMediaCategory.classList.toggle('is-crypto', !plan.isTruck);
+    }
+
     if (spotlightIncludedList && Array.isArray(plan.included)) {
       spotlightIncludedList.innerHTML = '';
       plan.included.forEach(function (itemText) {
@@ -840,6 +863,50 @@
       });
     }
   }
+
+  function applyPlanCategoryFilter(category) {
+    planFilterButtons.forEach(function (btn) {
+      var active = btn.getAttribute('data-plan-filter') === category;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    var visibleCount = 0;
+    var firstVisibleKey = null;
+    var activeStillVisible = false;
+
+    planCards.forEach(function (card) {
+      var cardCat = card.getAttribute('data-plan-category') || 'crypto';
+      var show = category === 'all' || cardCat === category;
+      card.classList.toggle('is-filtered-hidden', !show);
+      if (show) {
+        visibleCount += 1;
+        var key = card.getAttribute('data-plan-card');
+        if (!firstVisibleKey) firstVisibleKey = key;
+        if (key && key === activeSpotlightKey) activeStillVisible = true;
+      }
+    });
+
+    spotlightTabs.forEach(function (tab) {
+      var tabCat = tab.getAttribute('data-plan-category') || 'crypto';
+      var show = category === 'all' || tabCat === category;
+      tab.classList.toggle('is-filtered-hidden', !show);
+    });
+
+    if (plansGrid) {
+      plansGrid.setAttribute('data-visible-count', String(visibleCount));
+    }
+
+    if (!activeStillVisible && firstVisibleKey && PLAN_DETAILS[firstVisibleKey]) {
+      selectSpotlightPlan(firstVisibleKey);
+    }
+  }
+
+  planFilterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyPlanCategoryFilter(btn.getAttribute('data-plan-filter') || 'all');
+    });
+  });
 
   spotlightTabs.forEach(function (tab) {
     tab.addEventListener('click', function () {

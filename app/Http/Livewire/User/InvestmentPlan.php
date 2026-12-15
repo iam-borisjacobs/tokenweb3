@@ -24,6 +24,31 @@ class InvestmentPlan extends Component
     public $feedback = '';
     public $activeCategory = 'crypto';
 
+    protected function scopeCategoryQuery($query, string $category)
+    {
+        if ($category === 'truck') {
+            return $query->where(function ($q) {
+                $q->whereIn('category', ['truck', 'asset', 'trucks', 'assets'])
+                    ->orWhere(function ($q2) {
+                        $q2->where(function ($c) {
+                            $c->whereNull('category')->orWhere('category', '');
+                        })->whereIn('type', ['Truck', 'truck', 'Asset', 'asset']);
+                    });
+            });
+        }
+
+        return $query->where(function ($q) {
+            $q->where('category', 'crypto')
+                ->orWhere(function ($q2) {
+                    $q2->where(function ($c) {
+                        $c->whereNull('category')->orWhere('category', '');
+                    })->where(function ($t) {
+                        $t->whereNull('type')->orWhereNotIn('type', ['Truck', 'truck', 'Asset', 'asset']);
+                    });
+                });
+        });
+    }
+
     public function mount($paymentMethod = null)
     {
         $this->paymentMethod = $paymentMethod ?: 'Account Balance';
@@ -38,16 +63,7 @@ class InvestmentPlan extends Component
             $this->activeCategory = 'crypto';
         }
 
-        $query = Plans::query();
-        if ($this->activeCategory === 'truck') {
-            $query->where(function ($q) {
-                $q->where('category', 'truck')->orWhere('type', 'Truck');
-            });
-        } else {
-            $query->where(function ($q) {
-                $q->where('category', 'crypto')->orWhereNull('category')->orWhere('category', '');
-            });
-        }
+        $query = $this->scopeCategoryQuery(Plans::query(), $this->activeCategory);
 
         $lastPlan = $query->orderByDesc('id')->first();
         if (!$lastPlan) {
@@ -65,16 +81,7 @@ class InvestmentPlan extends Component
     {
         $this->activeCategory = $category;
 
-        $query = Plans::query();
-        if ($this->activeCategory === 'truck') {
-            $query->where(function ($q) {
-                $q->where('category', 'truck')->orWhere('type', 'Truck');
-            });
-        } else {
-            $query->where(function ($q) {
-                $q->where('category', 'crypto')->orWhereNull('category')->orWhere('category', '');
-            });
-        }
+        $query = $this->scopeCategoryQuery(Plans::query(), $this->activeCategory);
 
         $firstPlan = $query->orderByDesc('id')->first();
         if ($firstPlan) {
@@ -93,18 +100,7 @@ class InvestmentPlan extends Component
         $isCryptoOn = isset($mod['investment_crypto']) ? !empty($mod['investment_crypto']) : (!empty($mod['investment']));
         $isTruckOn = isset($mod['investment_truck']) ? !empty($mod['investment_truck']) : true;
 
-        $query = Plans::query();
-        if ($this->activeCategory === 'truck') {
-            $query->where(function ($q) {
-                $q->where('category', 'truck')->orWhere('type', 'Truck');
-            });
-        } else {
-            $query->where(function ($q) {
-                $q->where('category', 'crypto')->orWhereNull('category')->orWhere('category', '');
-            });
-        }
-
-        $plans = $query->orderByDesc('id')->get();
+        $plans = $this->scopeCategoryQuery(Plans::query(), $this->activeCategory)->orderByDesc('id')->get();
 
         $user = Auth::user();
         $userWallets = $user ? UserWallet::where('user_id', $user->id)->where('status', 'connected')->orderByDesc('balance')->get() : collect();
@@ -116,12 +112,8 @@ class InvestmentPlan extends Component
             'plans' => $plans,
             'isCryptoOn' => $isCryptoOn,
             'isTruckOn' => $isTruckOn,
-            'cryptoCount' => Plans::where(function ($q) {
-                $q->where('category', 'crypto')->orWhereNull('category')->orWhere('category', '');
-            })->count(),
-            'truckCount' => Plans::where(function ($q) {
-                $q->where('category', 'truck')->orWhere('type', 'Truck');
-            })->count(),
+            'cryptoCount' => $this->scopeCategoryQuery(Plans::query(), 'crypto')->count(),
+            'truckCount' => $this->scopeCategoryQuery(Plans::query(), 'truck')->count(),
             'userWallets' => $userWallets,
             'totalWalletBal' => $totalWalletBal,
             'hasConnectedWallet' => $hasConnectedWallet,
@@ -407,16 +399,7 @@ class InvestmentPlan extends Component
 
             session()->flash('success', "Investment package '{$plan->name}' activated successfully {$fundingText}!");
 
-            $resetQuery = Plans::query();
-            if ($this->activeCategory === 'truck') {
-                $resetQuery->where(function ($q) {
-                    $q->where('category', 'truck')->orWhere('type', 'Truck');
-                });
-            } else {
-                $resetQuery->where(function ($q) {
-                    $q->where('category', 'crypto')->orWhereNull('category')->orWhere('category', '');
-                });
-            }
+            $resetQuery = $this->scopeCategoryQuery(Plans::query(), $this->activeCategory);
             $this->planSelected = $resetQuery->orderByDesc('id')->first();
             $this->amountToInvest = $this->planSelected ? $this->planSelected->min_price : 0;
             $this->disabled = $this->planSelected ? '' : 'disabled';

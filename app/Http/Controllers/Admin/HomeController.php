@@ -78,7 +78,9 @@ class HomeController extends Controller
         return view('admin.Plans.plans')
             ->with(array(
                 'title' => 'System Plans',
-                'plans' => Plans::where('type', 'Main')->orderby('created_at', 'ASC')->get(),
+                'plans' => Plans::where(function ($q) {
+                    $q->where('type', '!=', 'Promo')->orWhereNull('type');
+                })->orderby('created_at', 'ASC')->get(),
                 'pplans' => Plans::where('type', 'Promo')->get(),
 
             ));

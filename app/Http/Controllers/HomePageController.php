@@ -38,6 +38,16 @@ class HomePageController extends Controller
         return 'home.' . $page;
     }
 
+    /**
+     * Fetch all primary (non-promo) investment plans ordered consistently.
+     */
+    protected function getMainPlans()
+    {
+        return Plans::where(function ($q) {
+            $q->where('type', '!=', 'Promo')->orWhereNull('type');
+        })->orderBy('id', 'asc')->get();
+    }
+
     public function index()
     {
         $settings = Settings::where('id', '=', '1')->first();
@@ -48,11 +58,12 @@ class HomePageController extends Controller
         $total_withdrawals = DB::table('withdrawals')->select(DB::raw("SUM(amount) as total"))->where('status', 'Processed')->get();
 
         $view = $this->getThemeView('index', $settings);
+        $mainPlans = $this->getMainPlans();
 
         return view($view)->with(array(
             'settings' => $settings,
             'total_users' => User::count(),
-            'plans' => Plans::all(),
+            'plans' => $mainPlans,
             'total_deposits' => $total_deposits,
             'total_withdrawals' => $total_withdrawals,
             'faqs' => Faq::orderby('id', 'desc')->get(),
@@ -60,7 +71,7 @@ class HomePageController extends Controller
             'withdrawals' => Withdrawal::orderby('id', 'DESC')->take(7)->get(),
             'deposits' => Deposit::orderby('id', 'DESC')->take(7)->get(),
             'title' => $settings->site_title,
-            'mplans' => Plans::where('type', 'Main')->get(),
+            'mplans' => $mainPlans,
             'pplans' => Plans::where('type', 'Promo')->get(),
         ));
     }
@@ -147,10 +158,12 @@ class HomePageController extends Controller
     {
         $settings = Settings::where('id', '=', '1')->first();
         $view = $this->getThemeView('services', $settings);
+        $mainPlans = $this->getMainPlans();
 
         return view($view)
             ->with(array(
-                'mplans' => Plans::where('type', 'Main')->get(),
+                'plans' => $mainPlans,
+                'mplans' => $mainPlans,
                 'pplans' => Plans::where('type', 'Promo')->get(),
                 'title' => 'Services',
                 'settings' => $settings,

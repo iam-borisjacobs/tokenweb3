@@ -1164,31 +1164,109 @@
     </div>
 
     <div class="container">
-      <div class="row g-4 justify-content-center">
-        @php
-          $tierConfig = [
-            10 => ['img' => 'plan_bronze_ecx.jpg', 'glow' => 'tier-bronze', 'tag' => 'Retail Pro', 'badgeBg' => 'rgba(217, 119, 6, 0.9)'],
-            11 => ['img' => 'plan_silver_ecx.jpg', 'glow' => 'tier-silver', 'tag' => 'Growth Alpha', 'badgeBg' => 'rgba(148, 163, 184, 0.9)'],
-            12 => ['img' => 'plan_gold_ecx.jpg', 'glow' => 'tier-gold featured-card', 'tag' => 'Institutional', 'badgeBg' => 'rgba(245, 158, 11, 0.95)'],
-            13 => ['img' => 'plan_diamond_ecx.jpg', 'glow' => 'tier-diamond', 'tag' => 'VIP Sovereign', 'badgeBg' => 'rgba(14, 165, 233, 0.95)'],
-          ];
-          $activePlans = isset($plans) && count($plans) > 0 ? $plans->whereIn('id', [10, 11, 12, 13]) : collect([]);
-        @endphp
+      @php
+        $currency = $settings->currency ?? '$';
+        $rawPlans = (isset($mplans) && $mplans->count() > 0)
+            ? $mplans
+            : ((isset($plans) && $plans->count() > 0) ? $plans : collect([]));
+        $activePlans = \App\Models\Plans::filterForFrontend($rawPlans, $settings);
+        $ecxCryptoCount = $activePlans->filter(fn($p) => !$p->isTruck())->count();
+        $ecxTruckCount = $activePlans->filter(fn($p) => $p->isTruck())->count();
+        $ecxHasBoth = ($ecxCryptoCount > 0 && $ecxTruckCount > 0);
 
+        $tierStyles = [
+          'bronze' => ['glow' => 'tier-bronze', 'tag' => 'Retail Pro', 'badgeBg' => 'rgba(217, 119, 6, 0.92)', 'badgeColor' => '#fff'],
+          'silver' => ['glow' => 'tier-silver', 'tag' => 'Growth Alpha', 'badgeBg' => 'rgba(148, 163, 184, 0.92)', 'badgeColor' => '#0f172a'],
+          'gold' => ['glow' => 'tier-gold featured-card', 'tag' => 'Institutional', 'badgeBg' => 'rgba(245, 158, 11, 0.95)', 'badgeColor' => '#0f172a'],
+          'diamond' => ['glow' => 'tier-diamond', 'tag' => 'VIP Sovereign', 'badgeBg' => 'rgba(14, 165, 233, 0.95)', 'badgeColor' => '#fff'],
+          'truck' => ['glow' => 'tier-gold', 'tag' => 'Trucking & Assets', 'badgeBg' => 'rgba(245, 158, 11, 0.96)', 'badgeColor' => '#0f172a'],
+        ];
+        $tierCycle = ['bronze', 'silver', 'gold', 'diamond'];
+        $calcPlansJson = [];
+        foreach ($activePlans as $idx => $p) {
+          $isTruck = method_exists($p, 'isTruck') ? $p->isTruck() : (strtolower((string) ($p->category ?? '')) === 'truck');
+          $nameLow = strtolower($p->name ?? '');
+          if ($isTruck) {
+            $tKey = 'truck';
+          } elseif (str_contains($nameLow, 'diamond') || str_contains($nameLow, 'vip')) {
+            $tKey = 'diamond';
+          } elseif (str_contains($nameLow, 'gold')) {
+            $tKey = 'gold';
+          } elseif (str_contains($nameLow, 'silver')) {
+            $tKey = 'silver';
+          } elseif (str_contains($nameLow, 'bronze')) {
+            $tKey = 'bronze';
+          } else {
+            $tKey = $tierCycle[$idx % 4];
+          }
+          $st = $tierStyles[$tKey];
+          $calcPlansJson[] = [
+            'id' => $p->id,
+            'name' => $p->name,
+            'min' => (float) $p->min_price,
+            'max' => (float) $p->max_price,
+            'amount' => (float) $p->increment_amount,
+            'type' => strtolower((string) ($p->increment_type ?? 'percentage')),
+            'interval' => $p->increment_interval ?: 'Daily',
+            'expiration' => $p->expiration ?: '7 Days',
+            'image' => $p->image_url,
+            'fallback' => $p->fallback_image_url,
+            'badgeBg' => $st['badgeBg'],
+            'badgeColor' => $st['badgeColor'],
+            'isTruck' => $isTruck,
+          ];
+        }
+        $calcDefaultPlan = $calcPlansJson[0] ?? null;
+      @endphp
+
+      @if($ecxHasBoth)
+        <div class="d-flex justify-content-center mb-4">
+          <div class="d-inline-flex flex-wrap gap-2 p-2 rounded-pill" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);">
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 f-12 f-w-700 ecx-plan-filter-btn active" data-ecx-filter="all" style="background: #00f59b; color: #070b14; border: 0;">
+              All Plans ({{ $activePlans->count() }})
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 f-12 f-w-700 ecx-plan-filter-btn" data-ecx-filter="crypto" style="background: transparent; color: #cbd5e1; border: 0;">
+              <i class="fa-solid fa-coins me-1"></i> Crypto &amp; Trading ({{ $ecxCryptoCount }})
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 f-12 f-w-700 ecx-plan-filter-btn" data-ecx-filter="truck" style="background: transparent; color: #cbd5e1; border: 0;">
+              <i class="fa-solid fa-truck me-1"></i> Trucking &amp; Assets ({{ $ecxTruckCount }})
+            </button>
+          </div>
+        </div>
+      @endif
+
+      <div class="row g-4 justify-content-center">
         @if($activePlans->count() > 0)
           @foreach($activePlans as $plan)
             @php
-              $cfg = $tierConfig[$plan->id] ?? ['img' => 'plan_bronze_ecx.jpg', 'glow' => '', 'tag' => 'Active', 'badgeBg' => 'rgba(0, 245, 155, 0.9)'];
+              $isTruckPlan = method_exists($plan, 'isTruck') ? $plan->isTruck() : (strtolower((string) ($plan->category ?? '')) === 'truck');
+              $nameLow = strtolower($plan->name ?? '');
+              if ($isTruckPlan) {
+                $tKey = 'truck';
+              } elseif (str_contains($nameLow, 'diamond') || str_contains($nameLow, 'vip')) {
+                $tKey = 'diamond';
+              } elseif (str_contains($nameLow, 'gold')) {
+                $tKey = 'gold';
+              } elseif (str_contains($nameLow, 'silver')) {
+                $tKey = 'silver';
+              } elseif (str_contains($nameLow, 'bronze')) {
+                $tKey = 'bronze';
+              } else {
+                $tKey = $tierCycle[$loop->index % 4];
+              }
+              $cfg = $tierStyles[$tKey];
+              $rateDisp = \App\Models\Plans::formatRateDisplay($plan, $currency);
+              $intervalDisp = $plan->increment_interval ?: 'Daily';
             @endphp
-            <div class="col-sm-6 col-lg-3">
-              <div class="ecx-widescreen-card {{ $cfg['glow'] }}" data-aos="fade-up" data-aos-duration="{{ 800 + ($loop->index * 150) }}">
+            <div class="col-sm-6 col-lg-3 ecx-plan-col" data-ecx-category="{{ $isTruckPlan ? 'truck' : 'crypto' }}">
+              <div class="ecx-widescreen-card {{ $cfg['glow'] }}" data-aos="fade-up" data-aos-duration="{{ 800 + (($loop->index % 4) * 150) }}">
                 
-                <!-- Full-Bleed 16:9 Edge-to-Edge Image Header -->
+                <!-- Full-Bleed 16:9 Edge-to-Edge Image Header (Synced with Admin Plan Image) -->
                 <div class="widescreen-banner-wrap">
-                  <img src="{{ asset('themes/ecx/assets/images/plans/' . $cfg['img']) }}" alt="{{ $plan->name }}">
+                  <img src="{{ $plan->image_url }}" alt="{{ $plan->name }}" onerror="this.onerror=null; this.src='{{ $plan->fallback_image_url }}';">
                   <div class="widescreen-overlay"></div>
-                  <span class="widescreen-badge" style="background: {{ $cfg['badgeBg'] }}; color: #fff;">
-                    {{ $cfg['tag'] }}
+                  <span class="widescreen-badge" style="background: {{ $cfg['badgeBg'] }}; color: {{ $cfg['badgeColor'] }};">
+                    @if($isTruckPlan)<i class="fa-solid fa-truck me-1"></i>@endif{{ $cfg['tag'] }}
                   </span>
                 </div>
 
@@ -1196,19 +1274,19 @@
                   <div>
                     <h5 class="text-white f-w-800 mb-1">{{ $plan->name }}</h5>
                     <div class="d-flex align-items-baseline gap-1 mb-3">
-                      <h3 class="text-success f-w-900 mb-0">+{{ $plan->increment_amount }}%</h3>
-                      <span class="text-muted f-12">/ {{ $plan->increment_interval }}</span>
+                      <h3 class="text-success f-w-900 mb-0">{{ $rateDisp }}</h3>
+                      <span class="text-muted f-12">/ {{ $intervalDisp }}</span>
                     </div>
 
                     <!-- Capital Range Box -->
                     <div class="p-3 rounded-3 mb-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);">
                       <div class="d-flex justify-content-between mb-1 f-12">
                         <span class="text-muted">Min Capital:</span>
-                        <strong class="text-white">{{ $settings->currency ?? '$' }}{{ number_format($plan->min_price) }}</strong>
+                        <strong class="text-white">{{ $currency }}{{ number_format((float) $plan->min_price) }}</strong>
                       </div>
                       <div class="d-flex justify-content-between f-12">
                         <span class="text-muted">Max Capital:</span>
-                        <strong class="text-white">{{ $settings->currency ?? '$' }}{{ number_format($plan->max_price) }}</strong>
+                        <strong class="text-white">{{ $currency }}{{ number_format((float) $plan->max_price) }}</strong>
                       </div>
                     </div>
 
@@ -1216,8 +1294,8 @@
                     <ul class="list-unstyled mb-4 f-12 text-muted" style="line-height: 2;">
                       <li><i class="fa-solid fa-circle-check text-success me-2"></i><strong>Duration:</strong> {{ $plan->expiration }}</li>
                       <li><i class="fa-solid fa-circle-check text-success me-2"></i><strong>Principal:</strong> 100% Guaranteed</li>
-                      <li><i class="fa-solid fa-circle-check text-success me-2"></i><strong>Daily Drops:</strong> Fully Automated</li>
-                      <li><i class="fa-solid fa-circle-check text-success me-2"></i><strong>Support:</strong> 24/7 Dedicated Desk</li>
+                      <li><i class="fa-solid fa-circle-check text-success me-2"></i><strong>{{ $intervalDisp }} {{ $isTruckPlan ? 'Payouts' : 'Drops' }}:</strong> Fully Automated</li>
+                      <li><i class="fa-solid fa-circle-check text-success me-2"></i><strong>{{ $isTruckPlan ? 'Asset Class:' : 'Support:' }}</strong> {{ $isTruckPlan ? 'Verified Fleet' : '24/7 Dedicated Desk' }}</li>
                     </ul>
                   </div>
 
@@ -1228,7 +1306,7 @@
                       </a>
                     @else
                       <a href="{{ route('register') }}" class="trk-btn trk-btn--primary w-100 text-center py-2.5 f-13 f-w-700">
-                        Start with {{ $settings->currency ?? '$' }}{{ number_format($plan->min_price) }}
+                        Start with {{ $currency }}{{ number_format((float) $plan->min_price) }}
                       </a>
                     @endauth
                   </div>
@@ -1282,17 +1360,17 @@
               <div class="col-lg-5">
                 <div class="ecx-widescreen-card" style="border-radius: 16px;">
                   <div class="widescreen-banner-wrap" style="height: 125px;">
-                    <img id="calcTierImg" src="{{ asset('themes/ecx/assets/images/plans/plan_silver_ecx.jpg') }}" alt="Selected Tier">
+                    <img id="calcTierImg" src="{{ $calcDefaultPlan['image'] ?? asset('themes/ecx/assets/images/plans/plan_silver_ecx.jpg') }}" alt="Selected Tier">
                     <div class="widescreen-overlay"></div>
-                    <span id="calcTierBadge" class="widescreen-badge" style="background: rgba(148, 163, 184, 0.9); color: #fff;">
-                      SILVER TIER &bull; +40% DAILY
+                    <span id="calcTierBadge" class="widescreen-badge" style="background: {{ $calcDefaultPlan['badgeBg'] ?? 'rgba(148, 163, 184, 0.9)' }}; color: {{ $calcDefaultPlan['badgeColor'] ?? '#fff' }};">
+                      {{ strtoupper($calcDefaultPlan['name'] ?? 'SILVER TIER') }}
                     </span>
                   </div>
 
                   <div class="p-3">
                     <div class="row g-2 text-start mb-3">
                       <div class="col-6">
-                        <span class="text-muted f-11 d-block">Daily Drop:</span>
+                        <span class="text-muted f-11 d-block" id="calcIntervalLabel">Interval Return:</span>
                         <strong class="text-success f-15" id="calcDailyReturn">+$2,000.00</strong>
                       </div>
                       <div class="col-6 text-end">
@@ -1523,59 +1601,94 @@
       });
     }
 
-    // Live ROI Calculator Logic with Widescreen Wallpapers
-    const widescreenPaths = {
-      bronze: "{{ asset('themes/ecx/assets/images/plans/plan_bronze_ecx.jpg') }}",
-      silver: "{{ asset('themes/ecx/assets/images/plans/plan_silver_ecx.jpg') }}",
-      gold: "{{ asset('themes/ecx/assets/images/plans/plan_gold_ecx.jpg') }}",
-      diamond: "{{ asset('themes/ecx/assets/images/plans/plan_diamond_ecx.jpg') }}"
-    };
+    // Category Filter Tabs for ECX Plans Grid
+    document.querySelectorAll('.ecx-plan-filter-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const filter = this.getAttribute('data-ecx-filter') || 'all';
+        document.querySelectorAll('.ecx-plan-filter-btn').forEach(b => {
+          const isAct = b === this;
+          b.classList.toggle('active', isAct);
+          b.style.background = isAct ? '#00f59b' : 'transparent';
+          b.style.color = isAct ? '#070b14' : '#cbd5e1';
+        });
+        document.querySelectorAll('.ecx-plan-col').forEach(col => {
+          const cat = col.getAttribute('data-ecx-category') || 'crypto';
+          col.classList.toggle('d-none', filter !== 'all' && cat !== filter);
+        });
+      });
+    });
+
+    // Live ROI Calculator Logic Driven Dynamically by Active DB Plans & Admin Images
+    const dynamicCalcPlans = @json($calcPlansJson ?? []);
+    const calcCurrency = @json($settings->currency ?? '$');
+
+    function parseDurationToDays(expStr) {
+      const m = String(expStr || '7 Days').match(/(\d+)\s*([a-zA-Z]+)?/);
+      const num = m ? parseInt(m[1], 10) : 7;
+      const unit = m && m[2] ? m[2].toLowerCase() : 'days';
+      if (unit.startsWith('week')) return num * 7;
+      if (unit.startsWith('month')) return num * 30;
+      if (unit.startsWith('year')) return num * 365;
+      return Math.max(1, num);
+    }
+
+    function countPayoutCycles(durationDays, interval) {
+      const iv = String(interval || 'Daily').toLowerCase();
+      if (iv.includes('month')) return Math.max(1, Math.round(durationDays / 30));
+      if (iv.includes('week')) return Math.max(1, Math.round(durationDays / 7));
+      if (iv.includes('hour')) return durationDays * 24;
+      return durationDays;
+    }
 
     function updateCalculator(val) {
       const amt = parseFloat(val) || 100;
-      document.getElementById('calcDisplayAmount').innerText = '$' + amt.toLocaleString();
+      const dispEl = document.getElementById('calcDisplayAmount');
+      if (dispEl) dispEl.innerText = calcCurrency + amt.toLocaleString();
 
-      let tierName = 'BRONZE TIER';
-      let tierRate = 0.20;
-      let durationDays = 7;
-      let tierImg = widescreenPaths.bronze;
-      let badgeBg = 'rgba(217, 119, 6, 0.9)';
-
-      if (amt >= 75000) {
-        tierName = 'DIAMOND TIER';
-        tierRate = 0.80;
-        durationDays = 30;
-        tierImg = widescreenPaths.diamond;
-        badgeBg = 'rgba(14, 165, 233, 0.95)';
-      } else if (amt >= 25000) {
-        tierName = 'GOLD TIER';
-        tierRate = 0.60;
-        durationDays = 21;
-        tierImg = widescreenPaths.gold;
-        badgeBg = 'rgba(245, 158, 11, 0.95)';
-      } else if (amt >= 5000) {
-        tierName = 'SILVER TIER';
-        tierRate = 0.40;
-        durationDays = 14;
-        tierImg = widescreenPaths.silver;
-        badgeBg = 'rgba(148, 163, 184, 0.9)';
+      let matched = null;
+      if (dynamicCalcPlans.length > 0) {
+        const sorted = [...dynamicCalcPlans].sort((a, b) => a.min - b.min);
+        matched = sorted[0];
+        for (const p of sorted) {
+          if (amt >= p.min) matched = p;
+        }
       }
 
-      const dailyReturn = amt * tierRate;
-      const totalYield = (dailyReturn * durationDays) + amt;
+      const tierName = matched ? matched.name.toUpperCase() : 'BRONZE TIER';
+      const isPct = !matched || matched.type === 'percentage';
+      const rawRate = matched ? matched.amount : 20;
+      const interval = matched ? matched.interval : 'Daily';
+      const expiration = matched ? matched.expiration : '7 Days';
+      const durationDays = parseDurationToDays(expiration);
+      const cycles = countPayoutCycles(durationDays, interval);
+      const cycleReturn = isPct ? (amt * (rawRate / 100)) : rawRate;
+      const totalYield = (cycleReturn * cycles) + amt;
 
       const imgEl = document.getElementById('calcTierImg');
-      if (imgEl) imgEl.src = tierImg;
+      if (imgEl && matched && matched.image) {
+        imgEl.onerror = function() { this.onerror = null; if (matched.fallback) this.src = matched.fallback; };
+        imgEl.src = matched.image;
+      }
 
       const badgeEl = document.getElementById('calcTierBadge');
       if (badgeEl) {
-        badgeEl.innerText = tierName + ' • +' + (tierRate * 100) + '% DAILY';
-        badgeEl.style.background = badgeBg;
+        const rateStr = isPct ? ('+' + rawRate + '%') : ('+' + calcCurrency + rawRate.toLocaleString());
+        badgeEl.innerText = tierName + ' • ' + rateStr + ' ' + interval.toUpperCase();
+        if (matched && matched.badgeBg) badgeEl.style.background = matched.badgeBg;
+        if (matched && matched.badgeColor) badgeEl.style.color = matched.badgeColor;
       }
 
-      document.getElementById('calcDailyReturn').innerText = '+$' + dailyReturn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById('calcDuration').innerText = durationDays + ' Days';
-      document.getElementById('calcTotalReturn').innerText = '$' + totalYield.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const ivLabel = document.getElementById('calcIntervalLabel');
+      if (ivLabel) ivLabel.innerText = interval + ' Return:';
+
+      const dailyEl = document.getElementById('calcDailyReturn');
+      if (dailyEl) dailyEl.innerText = '+' + calcCurrency + cycleReturn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const durEl = document.getElementById('calcDuration');
+      if (durEl) durEl.innerText = expiration;
+
+      const totEl = document.getElementById('calcTotalReturn');
+      if (totEl) totEl.innerText = calcCurrency + totalYield.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function setCalcAmount(amount) {
