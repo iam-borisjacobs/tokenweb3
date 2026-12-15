@@ -174,15 +174,21 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   transition: background-color 220ms ease, color 220ms ease;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
   background-color: transparent;
   color: var(--ink);
   overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -199,6 +205,18 @@ a {
 :focus-visible {
   outline: 2px solid var(--ai-sup);
   outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Faint architectural square grid filling the full viewport */
@@ -1739,7 +1757,8 @@ html[data-theme='light'] .theme-option-check {
     min-height: 100vh;
     min-height: 100dvh;
     display: block;
-    overflow: visible;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .hero-canvas {
@@ -2404,6 +2423,7 @@ html {
 .lp-section {
   position: relative;
   padding: 96px 0;
+  overflow-x: clip;
 }
 
 .lp-section-tight-top {
@@ -3196,6 +3216,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .phones-scene {
@@ -4699,7 +4720,7 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
   position: relative;
   margin-top: 56px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  overflow: visible;
+  overflow-x: clip;
 }
 
 .site-footer-main {
@@ -4732,6 +4753,8 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
 }
 
 .footer-brand-col {
+  width: 100%;
+  min-width: 0;
   max-width: 470px;
 }
 
@@ -4781,6 +4804,8 @@ html.lp-reveal-ready .lp-reveal:not(.is-visible) {
 
 .footer-subscribe {
   margin-top: 24px;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: stretch;
   gap: 6px;
@@ -5494,7 +5519,7 @@ html[data-theme='light'] .faq-visual-frame.fc-stage::before {
   }
 
   .new-feature-btn {
-    margin: 0 -10px;
+    margin: 0;
     padding: 12px 10px;
   }
 
@@ -5754,6 +5779,17 @@ html[data-theme='light'] .faq-visual-frame.fc-stage::before {
   width: auto;
   height: auto;
   object-fit: contain;
+}
+
+.strata-footer-logo-img {
+  max-height: 40px;
+  max-width: 190px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.strata-logo-light {
   display: block;
 }
 
@@ -5766,15 +5802,6 @@ html[data-theme='light'] .strata-logo-light {
 }
 
 html[data-theme='light'] .strata-logo-dark {
-  display: block;
-}
-
-.strata-footer-logo-img {
-  max-height: 40px;
-  max-width: 190px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
   display: block;
 }
 
@@ -5941,6 +5968,7 @@ html[data-theme='light'] .strata-inner-header-wrap {
   position: relative;
   z-index: 4;
   min-height: 62vh;
+  overflow-x: clip;
 }
 
 .strata-page-banner {
