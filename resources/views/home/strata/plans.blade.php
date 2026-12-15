@@ -410,7 +410,7 @@
         <!-- Interactive ROI Yield Calculator (Live DB Plan Sync) -->
         <div class="strata-glass-panel strata-roi-panel" id="roiCalculator" style="margin-top: 38px;">
           <div class="strata-roi-grid">
-            <div>
+            <div class="strata-roi-controls">
               <span class="spotlight-kicker" style="margin-bottom: 14px;">
                 <span class="spotlight-kicker-dot" aria-hidden="true"></span>
                 <span>Live Yield Estimator</span>
@@ -434,7 +434,7 @@
               </div>
 
               <div class="strata-field" style="margin-bottom: 14px;">
-                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;">
+                <div class="strata-roi-label-row">
                   <label class="strata-label" for="roiAmountInput">Allocation Amount ({{ $currency }})</label>
                   <span class="strata-roi-range-hint" id="roiRangeHint">Range: {{ $firstPlan['min'] }} – {{ $firstPlan['max'] }}</span>
                 </div>
@@ -442,6 +442,7 @@
                   type="number"
                   id="roiAmountInput"
                   class="strata-input"
+                  inputmode="decimal"
                   value="{{ $firstPlan['minRaw'] }}"
                   min="{{ $firstPlan['minRaw'] }}"
                   max="{{ $firstPlan['maxRaw'] }}"
@@ -491,13 +492,13 @@
                   <span class="strata-roi-metric-label">Net Profit Est.</span>
                   <strong class="strata-roi-metric-val is-accent" id="roiProfitValue">—</strong>
                 </div>
-                <div class="strata-roi-metric">
+                <div class="strata-roi-metric strata-roi-metric--total">
                   <span class="strata-roi-metric-label">Total Maturity Return</span>
                   <strong class="strata-roi-metric-val" id="roiTotalValue">—</strong>
                 </div>
               </div>
 
-              <a href="{{ $planActionUrl }}" class="spotlight-cta" style="margin-top: 18px;">
+              <a href="{{ $planActionUrl }}" class="spotlight-cta strata-roi-cta" style="margin-top: 18px;">
                 <span>{{ auth()->check() ? 'Activate This Plan in Dashboard' : 'Create Account to Invest' }}</span>
                 <span aria-hidden="true">→</span>
               </a>
