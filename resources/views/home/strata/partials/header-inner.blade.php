@@ -93,30 +93,90 @@
 </nav>
 
 <div class="header-actions">
-    <button
-        type="button"
-        class="theme-toggle glass"
-        data-theme-toggle
-        @if($isHome) data-anim="header" @endif
-        aria-label="Switch to light view"
-        aria-pressed="false"
-        title="Toggle light or dark view"
-    >
-        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.2"></circle>
-            <line x1="12" y1="2.5" x2="12" y2="5"></line>
-            <line x1="12" y1="19" x2="12" y2="21.5"></line>
-            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
-            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
-            <line x1="2.5" y1="12" x2="5" y2="12"></line>
-            <line x1="19" y1="12" x2="21.5" y2="12"></line>
-            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
-            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
-        </svg>
-        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
-        </svg>
-    </button>
+    <div class="theme-switcher" data-theme-switcher>
+        <button
+            type="button"
+            class="theme-toggle glass"
+            data-theme-menu-trigger
+            @if($isHome) data-anim="header" @endif
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Theme appearance"
+            title="Appearance: System"
+        >
+            <svg class="theme-icon theme-icon-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="3.5" width="19" height="13" rx="2"></rect>
+                <line x1="8" y1="20.5" x2="16" y2="20.5"></line>
+                <line x1="12" y1="16.5" x2="12" y2="20.5"></line>
+            </svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <line x1="12" y1="2.5" x2="12" y2="5"></line>
+                <line x1="12" y1="19" x2="12" y2="21.5"></line>
+                <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+                <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+                <line x1="2.5" y1="12" x2="5" y2="12"></line>
+                <line x1="19" y1="12" x2="21.5" y2="12"></line>
+                <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+                <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+            </svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+            </svg>
+        </button>
+        <div class="theme-menu" role="menu" aria-label="Appearance theme">
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="true" data-theme-choice="system">
+                <span class="theme-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="3.5" width="19" height="13" rx="2"></rect>
+                        <line x1="8" y1="20.5" x2="16" y2="20.5"></line>
+                        <line x1="12" y1="16.5" x2="12" y2="20.5"></line>
+                    </svg>
+                </span>
+                <span class="theme-option-text">
+                    <span class="theme-option-label">System</span>
+                    <span class="theme-option-sub" data-system-theme-hint>Auto</span>
+                </span>
+                <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="light">
+                <span class="theme-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4.2"></circle>
+                        <line x1="12" y1="2.5" x2="12" y2="5"></line>
+                        <line x1="12" y1="19" x2="12" y2="21.5"></line>
+                        <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+                        <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+                        <line x1="2.5" y1="12" x2="5" y2="12"></line>
+                        <line x1="19" y1="12" x2="21.5" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+                        <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </span>
+                <span class="theme-option-text">
+                    <span class="theme-option-label">Light</span>
+                </span>
+                <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="dark">
+                <span class="theme-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+                    </svg>
+                </span>
+                <span class="theme-option-text">
+                    <span class="theme-option-label">Dark</span>
+                </span>
+                <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
 
     @auth
         <a href="{{ route('dashboard') }}" class="header-cta glass" @if($isHome) data-anim="header" @endif>Dashboard</a>
@@ -127,30 +187,90 @@
 </div>
 
 <div class="mobile-controls">
-    <button
-        type="button"
-        class="theme-toggle glass"
-        data-theme-toggle
-        @if($isHome) data-anim="header" @endif
-        aria-label="Switch to light view"
-        aria-pressed="false"
-        title="Toggle light or dark view"
-    >
-        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.2"></circle>
-            <line x1="12" y1="2.5" x2="12" y2="5"></line>
-            <line x1="12" y1="19" x2="12" y2="21.5"></line>
-            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
-            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
-            <line x1="2.5" y1="12" x2="5" y2="12"></line>
-            <line x1="19" y1="12" x2="21.5" y2="12"></line>
-            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
-            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
-        </svg>
-        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
-        </svg>
-    </button>
+    <div class="theme-switcher" data-theme-switcher>
+        <button
+            type="button"
+            class="theme-toggle glass"
+            data-theme-menu-trigger
+            @if($isHome) data-anim="header" @endif
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Theme appearance"
+            title="Appearance: System"
+        >
+            <svg class="theme-icon theme-icon-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="3.5" width="19" height="13" rx="2"></rect>
+                <line x1="8" y1="20.5" x2="16" y2="20.5"></line>
+                <line x1="12" y1="16.5" x2="12" y2="20.5"></line>
+            </svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <line x1="12" y1="2.5" x2="12" y2="5"></line>
+                <line x1="12" y1="19" x2="12" y2="21.5"></line>
+                <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+                <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+                <line x1="2.5" y1="12" x2="5" y2="12"></line>
+                <line x1="19" y1="12" x2="21.5" y2="12"></line>
+                <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+                <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+            </svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+            </svg>
+        </button>
+        <div class="theme-menu" role="menu" aria-label="Appearance theme">
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="true" data-theme-choice="system">
+                <span class="theme-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="3.5" width="19" height="13" rx="2"></rect>
+                        <line x1="8" y1="20.5" x2="16" y2="20.5"></line>
+                        <line x1="12" y1="16.5" x2="12" y2="20.5"></line>
+                    </svg>
+                </span>
+                <span class="theme-option-text">
+                    <span class="theme-option-label">System</span>
+                    <span class="theme-option-sub" data-system-theme-hint>Auto</span>
+                </span>
+                <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="light">
+                <span class="theme-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4.2"></circle>
+                        <line x1="12" y1="2.5" x2="12" y2="5"></line>
+                        <line x1="12" y1="19" x2="12" y2="21.5"></line>
+                        <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+                        <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+                        <line x1="2.5" y1="12" x2="5" y2="12"></line>
+                        <line x1="19" y1="12" x2="21.5" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+                        <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </span>
+                <span class="theme-option-text">
+                    <span class="theme-option-label">Light</span>
+                </span>
+                <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="dark">
+                <span class="theme-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+                    </svg>
+                </span>
+                <span class="theme-option-text">
+                    <span class="theme-option-label">Dark</span>
+                </span>
+                <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
     <button
         type="button"
         class="menu-toggle glass"

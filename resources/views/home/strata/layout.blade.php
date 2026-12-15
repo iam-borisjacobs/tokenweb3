@@ -66,12 +66,14 @@
       (function () {
         try {
           var savedTheme = localStorage.getItem('strata-theme');
-          if (savedTheme === 'light' || savedTheme === 'dark') {
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            var metaTheme = document.querySelector('meta[name="theme-color"]');
-            if (metaTheme) {
-              metaTheme.setAttribute('content', savedTheme === 'light' ? '#f6f6fa' : '#0d0c11');
-            }
+          var mode = (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') ? savedTheme : 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolvedTheme = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+          document.documentElement.setAttribute('data-theme-mode', mode);
+          document.documentElement.setAttribute('data-theme', resolvedTheme);
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', resolvedTheme === 'light' ? '#f6f6fa' : '#0d0c11');
           }
         } catch (e) {}
         @hasSection('is_home')
